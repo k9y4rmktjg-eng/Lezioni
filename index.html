@@ -193,7 +193,7 @@ function home(){stopVoice();$('#player').style.display='none';$('#home').style.d
  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>start(b.dataset.id));}
 
 function start(id){L=LEZ.find(l=>l.id===id);i=0;phase='scene';qi=0;answers=[];
- voiceOn=L.liv==='el';$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);
+ voiceOn=true;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);
  $('#home').style.display='none';$('#player').style.display='block';$('#player').className='wrap lvl-'+L.liv;
  $('#lt').textContent=L.titolo;$('#ltag').textContent=L.classe+' · '+L.materia;render();window.scrollTo(0,0)}
 
@@ -242,7 +242,7 @@ async function carica(){try{
  if($('#home').style.display!=='none')home();
 }catch(e){}}
 $('#back').onclick=()=>{home();voicePanel()};
-$('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{const s=phase==='scene'?L.scene[i]:null;speak(s?(s.q||s.h+'. '+s.p):'Voce attiva')}};
+$('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qi].q,'q'+qi)}};
 home();voicePanel();setTimeout(voicePanel,800);carica();
 }
 </script>
