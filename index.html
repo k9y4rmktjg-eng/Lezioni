@@ -126,7 +126,7 @@ const svg=k=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.trim().replace
 
 /* ---------- LEZIONI (formato riusabile) ---------- */
 let LEZ=[
-{id:'acqua',esempio:true,liv:'el',classe:'3ª elementare',materia:'Scienze',titolo:'Il ciclo dell\'acqua',scene:[
+{id:'acqua',esempio:true,audio:'audio/acqua/',liv:'el',classe:'3ª elementare',materia:'Scienze',titolo:'Il ciclo dell\'acqua',scene:[
  {pic:'viaggio',h:'L\'acqua non sta mai ferma',p:'L\'acqua del mare, dei fiumi e delle nuvole è sempre la stessa: fa un lungo viaggio in cerchio. Questo viaggio si chiama ciclo dell\'acqua.'},
  {pic:'evapora',h:'1. Evaporazione',p:'Il sole scalda l\'acqua del mare. L\'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.'},
  {pic:'evapora',q:'Chi fa salire l\'acqua verso il cielo?',o:['Il vento','Il calore del sole','I pesci'],ok:1,s:'Esatto! Il sole scalda l\'acqua e la trasforma in vapore.',hint:'Pensa a cosa scalda il mare…'},
@@ -139,7 +139,7 @@ let LEZ=[
  {q:'Di cosa sono fatte le nuvole?',o:['Di fumo','Di goccioline d\'acqua','Di cotone'],ok:1,s:'Le nuvole sono tantissime goccioline d\'acqua.'},
  {q:'Se fa molto freddo, dalle nuvole può cadere…',o:['Sabbia','Neve','Vapore'],ok:1,s:'Con molto freddo le gocce gelano: neve o grandine.'},
  {q:'Dove va l\'acqua dopo la pioggia?',o:['Sparisce per sempre','Nei fiumi, nei laghi e nel mare','Resta nelle nuvole'],ok:1,s:'Torna nei fiumi, nei laghi e nel mare, e il ciclo ricomincia.'}]},
-{id:'ww1',esempio:true,liv:'me',classe:'3ª media',materia:'Storia',titolo:'La Prima guerra mondiale',scene:[
+{id:'ww1',esempio:true,audio:'audio/ww1/',liv:'me',classe:'3ª media',materia:'Storia',titolo:'La Prima guerra mondiale',scene:[
  {pic:'alleanze',h:'Un\'Europa divisa in due blocchi',p:'All\'inizio del Novecento le grandi potenze sono rivali: nazionalismo, conquista di colonie (imperialismo) e corsa agli armamenti. Si formano due alleanze: la Triplice Alleanza e la Triplice Intesa.'},
  {pic:'domino',h:'La scintilla: Sarajevo',p:'Il 28 giugno 1914 lo studente serbo-bosniaco Gavrilo Princip uccide l\'erede al trono austriaco, l\'arciduca Francesco Ferdinando. L\'Austria-Ungheria dichiara guerra alla Serbia e, per effetto delle alleanze, entrano in guerra una dopo l\'altra le grandi potenze: come un domino.'},
  {pic:'domino',q:'Perché un attentato in una sola città scatenò una guerra mondiale?',o:['Perché Sarajevo era la capitale d\'Europa','Perché le alleanze trascinarono in guerra tutte le potenze','Perché Princip era un generale'],ok:1,s:'Giusto: le alleanze funzionarono come un domino. L\'attentato fu solo la scintilla; le cause vere erano nazionalismo, imperialismo e armamenti.',hint:'Guarda le tessere del domino: cosa le collega?'},
@@ -170,6 +170,7 @@ const vlabel=v=>v.name+(/premium/i.test(vid(v))?' (Premium)':/enhanced|migliorat
 function score(v){let s=0;if(/premium/i.test(vid(v)))s+=40;if(isGood(v))s+=30;if(/federica|alice|luca|paola|emma|diego/i.test(v.name))s+=5;if(!v.localService)s+=3;return s}
 function pickVoice(){const vs=itVoices();if(!vs.length)return null;const saved=store.get('voce');const f=saved&&vs.find(v=>v.voiceURI===saved||v.name===saved);return f||vs.slice().sort((a,b)=>score(b)-score(a))[0]}
 function voicePanel(){const vs=itVoices(),cur=pickVoice(),box=$('#vpanel');if(!box)return;
+ box.innerHTML='<b>Voce:</b> <span class="okv">✔ voce naturale registrata in ogni lezione</span>';return;
  if(NAT()){box.innerHTML='<b>Voce:</b> <span class="okv">✔ voce migliore dell\'iPad (app Lezioni)</span> <button id="vtry">▶ Prova</button>';$('#vtry').onclick=()=>{const o=voiceOn;voiceOn=true;speak('Ciao! Sono la voce che leggerà le tue lezioni.');voiceOn=o};return}
  if(!vs.length){box.innerHTML='<b>Voce:</b> nessuna voce italiana trovata su questo dispositivo. Segui la guida qui sotto.'+guide;return}
  const good=isGood(cur);
@@ -178,9 +179,13 @@ function voicePanel(){const vs=itVoices(),cur=pickVoice(),box=$('#vpanel');if(!b
  $('#vtry').onclick=()=>{const o=voiceOn;voiceOn=true;speak('Ciao! Sono la voce che leggerà le tue lezioni.');voiceOn=o}}
 const guide='<ol class="guide"><li><b>iPad / iPhone:</b> Impostazioni → Accessibilità → <b>Lettura e voce</b> (sezione Vista; su versioni più vecchie si chiama <b>Contenuto letto</b>) → Voci → Italiano → scarica <b>Federica (Premium)</b> oppure <b>Alice/Luca (Migliorata)</b>.</li><li><b>Mac:</b> Impostazioni di Sistema → Accessibilità → Contenuto letto → Voce di sistema → Gestisci voci → Italiano → scarica una voce Premium o Migliorata.</li><li>Poi chiudi e riapri questa pagina e scegli la voce dal menu qui sopra. Se non compare, apri la pagina in <b>Safari</b> invece che dentro l\'app Claude.</li></ol>';
 const NAT=()=>window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.voce;
-function speak(t){if(!voiceOn)return;if(NAT()){try{NAT().postMessage({testo:t,vel:L&&L.liv==='el'?0.45:0.5})}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+let au=null;
+function speak(t,key){if(!voiceOn)return;stopVoice();
+ if(key&&L&&L.audio){try{au=new Audio(L.audio+key+'.mp3');au.onerror=()=>{au=null;speakTTS(t)};const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
+ speakTTS(t)}
+function speakTTS(t){if(NAT()){try{NAT().postMessage({testo:t,vel:L&&L.liv==='el'?0.45:0.5})}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 try{speechSynthesis.onvoiceschanged=voicePanel}catch(e){}
-function stopVoice(){if(NAT()){try{NAT().postMessage({testo:''})}catch(e){}return}try{speechSynthesis.cancel()}catch(e){}}
+function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}if(NAT()){try{NAT().postMessage({testo:''})}catch(e){}return}try{speechSynthesis.cancel()}catch(e){}}
 
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
  const best=store.get('best')||{};
@@ -199,10 +204,10 @@ function render(){dots();const st=$('#stage');
   st.innerHTML=svg(s.pic)+`<div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${s.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>`}
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>← Indietro</button><button class="main" id="next" ${solved?'':'disabled'}>${i===L.scene.length-1?'Vai al quiz ⭐':'Avanti →'}</button></div></div>`;
   if(s.q)st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>check(b,s));
-  speak(s.q?s.q:s.h+'. '+s.p);
+  speak(s.q?s.q:s.h+'. '+s.p,'s'+i);
  }else if(phase==='quiz'){const q=L.quiz[qi];
   st.innerHTML=svg(L.scene[Math.min(qi,L.scene.length-1)].pic)+`<div class="body fade"><h3>Quiz ${qi+1} di ${L.quiz.length}</h3><p>${esc(q.q)}</p><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===L.quiz.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
-  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q));speak(q.q);
+  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q));speak(q.q,'q'+qi);
  }else{const ok=answers.filter(Boolean).length,n=L.quiz.length,stars=ok===n?3:ok>=n*0.6?2:ok>0?1:0;
   const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}
   st.innerHTML=`<div class="body fade res"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h3>${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
@@ -218,12 +223,12 @@ function bind(){const p=$('#prev'),n=$('#next'),a=$('#again');
  if(n)n.onclick=()=>{if(phase==='scene'){if(i<L.scene.length-1)i++;else{phase='quiz';qi=0}}else if(phase==='quiz'){if(qi<L.quiz.length-1)qi++;else phase='res'}else return home();render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}}
 
 function check(b,s){const k=+b.dataset.k,fb=$('#fb');
- if(k===s.ok){b.classList.add('ok');fb.className='fb ok';fb.textContent='✔ '+s.s;$('#next').disabled=false;$('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);speak(s.s)}
- else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko');fb.className='fb ko';fb.textContent='Non proprio. '+s.hint;speak('Non proprio. '+s.hint)}}
+ if(k===s.ok){b.classList.add('ok');fb.className='fb ok';fb.textContent='✔ '+s.s;$('#next').disabled=false;$('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);speak(s.s,'s'+i+'ok')}
+ else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko');fb.className='fb ko';fb.textContent='Non proprio. '+s.hint;speak('Non proprio. '+s.hint,'s'+i+'no')}}
 
 function quizAns(b,q){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[qi]=good;
  $('.opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ok)x.classList.add('ok')});
- if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s)}
+ if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+qi+(good?'g':'s'))}
 
 /* Lezioni aggiunte su GitHub: file lezione-*.json nella cartella principale */
 async function carica(){try{
