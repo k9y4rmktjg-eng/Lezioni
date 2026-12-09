@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
   <p class="sub">Scegli chi studia. La lezione scorre a schede con la voce, ti fa qualche domanda a metà e alla fine c'è il quiz con le stelle.</p>
   <div class="prof" id="profList"></div>
   <div class="how vp" id="vpanel"><b>Voce:</b> caricamento…</div>
-  <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat dicendo materia e classe, e la nuova lezione si aggiunge qui. <span class="note">Le due lezioni presenti sono esempi di prova.</span></div>
+  <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat dicendo materia e classe, e carica su GitHub il file <b>lezione-….json</b> che ti restituisce: comparirà qui da solo, senza cancellare le altre.</div>
 </section>
 
 <style>
@@ -122,11 +122,11 @@ const PICS={
  fine:()=>tline([['11 nov 1918','armistizio','#11894a'],['1919','Versailles','#1f56d6'],['1920','Società delle Nazioni','#ff7a1a']])+`<g>${['👑','👑','👑','👑'].map((c,i)=>`<text x="${70+i*85}" y="40" font-size="22" text-anchor="middle" class="fall" style="animation-delay:${i*.3}s">${c}</text>`).join('')}</g>`
 };
 const css='<style>.spin{animation:sp 14s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.rise{animation:ri 2.4s ease-in infinite}@keyframes ri{from{transform:translateY(20px);opacity:0}40%{opacity:1}to{transform:translateY(-50px);opacity:0}}.fall{animation:fa 1.4s ease-in infinite}@keyframes fa{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(70px);opacity:0}}.flow{animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-36}}.grow{transform-origin:200px 80px;animation:gr 1.2s ease-out}@keyframes gr{from{transform:scale(.3);opacity:0}}.pop{animation:po .6s ease-out both}@keyframes po{from{transform:translateY(12px);opacity:0}}.tip{animation:ti .5s ease-in both}@keyframes ti{to{transform:rotate(22deg)}}.wave{animation:wv 3s ease-in-out infinite alternate}@keyframes wv{to{transform:translateX(-20px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>';
-const svg=k=>`<svg class="pic" viewBox="0 0 400 230" role="img" aria-hidden="true">${css}${(PICS[k]||PICS.viaggio)()}</svg>`;
+const svg=k=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.trim().replace('<svg','<svg class="pic"'):`<svg class="pic" viewBox="0 0 400 230" role="img" aria-hidden="true">${css}${(PICS[k]||PICS.viaggio)()}</svg>`;
 
 /* ---------- LEZIONI (formato riusabile) ---------- */
-const LEZ=[
-{id:'acqua',liv:'el',classe:'3ª elementare',materia:'Scienze',titolo:'Il ciclo dell\'acqua',scene:[
+let LEZ=[
+{id:'acqua',esempio:true,liv:'el',classe:'3ª elementare',materia:'Scienze',titolo:'Il ciclo dell\'acqua',scene:[
  {pic:'viaggio',h:'L\'acqua non sta mai ferma',p:'L\'acqua del mare, dei fiumi e delle nuvole è sempre la stessa: fa un lungo viaggio in cerchio. Questo viaggio si chiama ciclo dell\'acqua.'},
  {pic:'evapora',h:'1. Evaporazione',p:'Il sole scalda l\'acqua del mare. L\'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.'},
  {pic:'evapora',q:'Chi fa salire l\'acqua verso il cielo?',o:['Il vento','Il calore del sole','I pesci'],ok:1,s:'Esatto! Il sole scalda l\'acqua e la trasforma in vapore.',hint:'Pensa a cosa scalda il mare…'},
@@ -139,7 +139,7 @@ const LEZ=[
  {q:'Di cosa sono fatte le nuvole?',o:['Di fumo','Di goccioline d\'acqua','Di cotone'],ok:1,s:'Le nuvole sono tantissime goccioline d\'acqua.'},
  {q:'Se fa molto freddo, dalle nuvole può cadere…',o:['Sabbia','Neve','Vapore'],ok:1,s:'Con molto freddo le gocce gelano: neve o grandine.'},
  {q:'Dove va l\'acqua dopo la pioggia?',o:['Sparisce per sempre','Nei fiumi, nei laghi e nel mare','Resta nelle nuvole'],ok:1,s:'Torna nei fiumi, nei laghi e nel mare, e il ciclo ricomincia.'}]},
-{id:'ww1',liv:'me',classe:'3ª media',materia:'Storia',titolo:'La Prima guerra mondiale',scene:[
+{id:'ww1',esempio:true,liv:'me',classe:'3ª media',materia:'Storia',titolo:'La Prima guerra mondiale',scene:[
  {pic:'alleanze',h:'Un\'Europa divisa in due blocchi',p:'All\'inizio del Novecento le grandi potenze sono rivali: nazionalismo, conquista di colonie (imperialismo) e corsa agli armamenti. Si formano due alleanze: la Triplice Alleanza e la Triplice Intesa.'},
  {pic:'domino',h:'La scintilla: Sarajevo',p:'Il 28 giugno 1914 lo studente serbo-bosniaco Gavrilo Princip uccide l\'erede al trono austriaco, l\'arciduca Francesco Ferdinando. L\'Austria-Ungheria dichiara guerra alla Serbia e, per effetto delle alleanze, entrano in guerra una dopo l\'altra le grandi potenze: come un domino.'},
  {pic:'domino',q:'Perché un attentato in una sola città scatenò una guerra mondiale?',o:['Perché Sarajevo era la capitale d\'Europa','Perché le alleanze trascinarono in guerra tutte le potenze','Perché Princip era un generale'],ok:1,s:'Giusto: le alleanze funzionarono come un domino. L\'attentato fu solo la scintilla; le cause vere erano nazionalismo, imperialismo e armamenti.',hint:'Guarda le tessere del domino: cosa le collega?'},
@@ -184,7 +184,7 @@ function stopVoice(){if(NAT()){try{NAT().postMessage({testo:''})}catch(e){}retur
 
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
  const best=store.get('best')||{};
- $('#profList').innerHTML=LEZ.map(l=>`<button class="pcard" data-id="${l.id}">${svg(l.scene[0].pic).replace('class="pic"','class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2><p>${esc(l.classe)} · ${esc(l.materia)} · ${l.scene.length} schede · quiz di ${l.quiz.length}</p><span class="go">${best[l.id]!=null?'Record: '+best[l.id]+'/'+l.quiz.length+' · Ripeti →':'Inizia →'}</span></span></button>`).join('');
+ $('#profList').innerHTML=LEZ.map(l=>`<button class="pcard" data-id="${l.id}">${svg(l.scene[0].pic).replace('class="pic"','class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.scene.length} schede · quiz di ${l.quiz.length}</p><span class="go">${best[l.id]!=null?'Record: '+best[l.id]+'/'+l.quiz.length+' · Ripeti →':'Inizia →'}</span></span></button>`).join('');
  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>start(b.dataset.id));}
 
 function start(id){L=LEZ.find(l=>l.id===id);i=0;phase='scene';qi=0;answers=[];
@@ -225,9 +225,20 @@ function quizAns(b,q){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[qi]
  $('.opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ok)x.classList.add('ok')});
  if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s)}
 
+/* Lezioni aggiunte su GitHub: file lezione-*.json nella cartella principale */
+async function carica(){try{
+ const r=await fetch('https://api.github.com/repos/k9y4rmktjg-eng/Lezioni/contents/?ref=main',{cache:'no-store'});if(!r.ok)return;
+ const files=(await r.json()).filter(f=>/^lezione-.*\.json$/i.test(f.name));
+ const ls=await Promise.all(files.map(f=>fetch(f.name+'?v='+f.sha,{cache:'no-store'}).then(x=>x.json()).catch(()=>null)));
+ const ok=ls.filter(l=>l&&l.id&&Array.isArray(l.scene)&&Array.isArray(l.quiz));
+ if(!ok.length)return;
+ ok.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+ LEZ=[...ok,...LEZ.filter(x=>x.esempio)];
+ if($('#home').style.display!=='none')home();
+}catch(e){}}
 $('#back').onclick=()=>{home();voicePanel()};
 $('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{const s=phase==='scene'?L.scene[i]:null;speak(s?(s.q||s.h+'. '+s.p):'Voce attiva')}};
-home();voicePanel();setTimeout(voicePanel,800);
+home();voicePanel();setTimeout(voicePanel,800);carica();
 }
 </script>
 </body>
