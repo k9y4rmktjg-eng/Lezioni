@@ -1,0 +1,38 @@
+[
+ {
+  "motore": "kokoro",
+  "voce": "if_sara",
+  "etichetta": "Kokoro Sara (attuale elementari)",
+  "liv": "el",
+  "file": "kokoro__if_sara__el.mp3",
+  "durata": 7.0,
+  "calcolo": 3.0
+ },
+ {
+  "motore": "kokoro",
+  "voce": "if_sara",
+  "etichetta": "Kokoro Sara (attuale elementari)",
+  "liv": "me",
+  "file": "kokoro__if_sara__me.mp3",
+  "durata": 18.0,
+  "calcolo": 9.0
+ },
+ {
+  "motore": "kokoro",
+  "voce": "im_nicola",
+  "etichetta": "Kokoro Nicola (attuale medie)",
+  "liv": "el",
+  "file": "kokoro__im_nicola__el.mp3",
+  "durata": 8.0,
+  "calcolo": 4.0
+ },
+ {
+  "motore": "kokoro",
+  "voce": "im_nicola",
+  "etichetta": "Kokoro Nicola (attuale medie)",
+  "liv": "me",
+  "file": "kokoro__im_nicola__me.mp3",
+  "durata": 20.0,
+  "calcolo": 9.0
+ }
+]

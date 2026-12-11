@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Costruisce prova-voci/index.html dai risultati in out/*.json (mp3 già copiati in prova-voci/)."""
+"""Costruisce prova-voci/index.html dai risultati in prova-voci/<motore>.json (accanto agli mp3)."""
 import glob, html, json, os
 
 R = []
-for f in sorted(glob.glob('out/*.json')): R += json.load(open(f))
+for f in sorted(glob.glob('prova-voci/*.json')): R += json.load(open(f))
 voci = {}
 for r in R: voci.setdefault((r['motore'], r['voce']), []).append(r)
 ordine = ['chatterbox', 'xtts', 'edge', 'kokoro']

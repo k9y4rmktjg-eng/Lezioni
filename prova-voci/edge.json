@@ -1,0 +1,38 @@
+[
+ {
+  "motore": "edge",
+  "voce": "isabella",
+  "etichetta": "Microsoft Isabella (donna)",
+  "liv": "me",
+  "file": "edge__isabella__me.mp3",
+  "durata": 22.0,
+  "calcolo": 2.0
+ },
+ {
+  "motore": "edge",
+  "voce": "elsa",
+  "etichetta": "Microsoft Elsa (donna)",
+  "liv": "me",
+  "file": "edge__elsa__me.mp3",
+  "durata": 22.0,
+  "calcolo": 4.0
+ },
+ {
+  "motore": "edge",
+  "voce": "diego",
+  "etichetta": "Microsoft Diego (uomo)",
+  "liv": "me",
+  "file": "edge__diego__me.mp3",
+  "durata": 23.0,
+  "calcolo": 3.0
+ },
+ {
+  "motore": "edge",
+  "voce": "giuseppe",
+  "etichetta": "Microsoft Giuseppe (uomo)",
+  "liv": "me",
+  "file": "edge__giuseppe__me.mp3",
+  "durata": 20.0,
+  "calcolo": 19.0
+ }
+]

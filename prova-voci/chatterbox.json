@@ -1,0 +1,20 @@
+[
+ {
+  "motore": "chatterbox",
+  "voce": "default",
+  "etichetta": "Chatterbox (voce predefinita)",
+  "liv": "el",
+  "file": "chatterbox__default__el.mp3",
+  "durata": 6.0,
+  "calcolo": 69.0
+ },
+ {
+  "motore": "chatterbox",
+  "voce": "default",
+  "etichetta": "Chatterbox (voce predefinita)",
+  "liv": "me",
+  "file": "chatterbox__default__me.mp3",
+  "durata": 16.0,
+  "calcolo": 133.0
+ }
+]

@@ -1,9 +1,10 @@
 name: Prova voci
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/prova-voci.yml', 'tools/voci/**']
+    inputs:
+      motori:
+        description: 'Motori da provare (JSON)'
+        default: '["kokoro","chatterbox","xtts","edge"]'
 permissions:
   contents: write
 concurrency: prova-voci
@@ -14,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        motore: [kokoro, chatterbox, xtts, edge]
+        motore: ${{ fromJSON(inputs.motori || '["kokoro","chatterbox","xtts","edge"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +27,7 @@ jobs:
             kokoro) pip install -q kokoro-onnx soundfile
                     mkdir -p /tmp/kok && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sL -o /tmp/kok/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done ;;
             chatterbox) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q chatterbox-tts ;;
-            xtts) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q coqui-tts ;;
+            xtts) pip install -q 'torch==2.8.*' 'torchaudio==2.8.*' --index-url https://download.pytorch.org/whl/cpu && pip install -q coqui-tts 'torch==2.8.*' 'torchaudio==2.8.*' ;;
             edge) pip install -q edge-tts ;;
           esac
       - name: Genera
@@ -44,7 +45,7 @@ jobs:
         with: { pattern: 'voce-*', path: out, merge-multiple: true }
       - name: Pagina e pubblicazione
         run: |
-          mkdir -p prova-voci && rm -f prova-voci/*.mp3 && cp out/*.mp3 prova-voci/ 2>/dev/null || true
+          mkdir -p prova-voci && cp out/*.mp3 out/*.json prova-voci/ 2>/dev/null || true
           python tools/voci/pagina.py
           git config user.name k9y4rmktjg-eng && git config user.email k9y4rmktjg-eng@users.noreply.github.com
           git add prova-voci && git commit -m "Prova voci: campioni audio" || exit 0
