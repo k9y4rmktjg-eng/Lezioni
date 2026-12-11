@@ -20,6 +20,10 @@ def romano(s):
     return tot
 
 def normalizza(t):
+    # parentesi e trattini confondono la voce: diventano pause/spazi
+    t = re.sub(r'\s*\(\s*', ', ', t); t = re.sub(r'\s*\)\s*', ', ', t)
+    t = re.sub(r'(?<=[A-Za-zÀ-ÿ])-(?=[A-Za-zÀ-ÿ])', ' ', t)
+    t = re.sub(r',\s*([.,;:!?])', r'\1', t)
     for pat, rep in SIGLE: t = re.sub(pat, rep, t)
     # secoli in numeri romani: "XX secolo" -> "ventesimo secolo"
     t = re.sub(r'\b([IVXLC]+)\s+(secolo|sec\.)', lambda m: num2words(romano(m[1]), lang='it', to='ordinal') + ' secolo', t)

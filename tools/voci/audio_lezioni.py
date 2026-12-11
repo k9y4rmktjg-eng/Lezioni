@@ -7,12 +7,12 @@
   applica  -> copia gli mp3 in audio/<id>/ e aggiorna i manifest.
 
 Le chiavi devono restare quelle usate da index.html: s{i}, s{i}ok, s{i}no, q{j}, q{j}g, q{j}s."""
-import glob, hashlib, json, math, os, re, shutil, subprocess, sys, time
+import difflib, glob, hashlib, json, math, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VOCE = 'chatterbox-mtl-v1'          # cambiando questo valore si rigenerano tutti gli audio
+VOCE = 'chatterbox-mtl-v2'          # cambiando questo valore si rigenerano tutti gli audio
 MAX_BLOCCHI = 20                    # runner in parallelo (gratis fino a 20 su repo pubblico)
-SEC_PER_CARATTERE = 0.55            # stima del tempo di calcolo, solo per bilanciare i blocchi
+SEC_PER_CARATTERE = 0.75            # stima del tempo di calcolo, solo per bilanciare i blocchi
 
 
 def testi(L):
@@ -21,7 +21,7 @@ def testi(L):
         if s.get('q'):
             T[f's{i}'] = s['q']; T[f's{i}ok'] = s['s']; T[f's{i}no'] = 'Non proprio. ' + s.get('hint', 'Riprova.')
         else:
-            T[f's{i}'] = s['h'] + '. ' + s['p']
+            T[f's{i}'] = s['h'] + ('' if s['h'].rstrip()[-1:] in '.?!:…' else '.') + ' ' + s['p']
     for j, q in enumerate(L['quiz']):
         T[f'q{j}'] = q['q']; T[f'q{j}g'] = 'Giusto! ' + q['s']; T[f'q{j}s'] = q['s']
     return T
@@ -64,27 +64,62 @@ def spezza(t, maxc=260):
     return pezzi
 
 
+def ffmpeg():
+    try:
+        import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return 'ffmpeg'
+
+
+def parole(t):
+    from testo import normalizza
+    return re.findall(r"[a-zàèéìíòóù]+", normalizza(t).lower())
+
+
 def genera(n):
+    """Per ogni pezzo: genera, fa riascoltare a Whisper e confronta col testo; fino a 3 tentativi, tiene il migliore."""
     import torch, torchaudio as ta
     from testo import normalizza
+    from faster_whisper import WhisperModel
     _load = torch.load
     torch.load = lambda *a, **kw: _load(*a, **{**kw, 'map_location': torch.device('cpu')})
     torch.set_num_threads(os.cpu_count() or 4)
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
     blocco = json.load(open('lavori.json'))[n]
     m = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+    asr = WhisperModel('small', device='cpu', compute_type='int8')
     pausa = torch.zeros(1, int(m.sr * 0.25))
+    FF = ffmpeg()
+
+    def voto(wav, testo):
+        tmp = f'/tmp/chk{n}.wav'; ta.save(tmp, wav, m.sr)
+        segs, _ = asr.transcribe(tmp, language='it', beam_size=1)
+        sentito = ' '.join(x.text for x in segs)
+        sim = difflib.SequenceMatcher(None, parole(testo), parole(sentito)).ratio()
+        durata, attesa = wav.shape[1] / m.sr, len(testo) / 14.0
+        if durata > attesa * 1.9 + 1.5: sim *= 0.7          # troppo lungo: suoni inventati in coda
+        return sim, sentito
+
     fatti = []
     for j, l in enumerate(blocco):
-        t0 = time.time()
-        pezzi = [m.generate(p, language_id='it') for p in spezza(normalizza(l['testo']))]
+        t0 = time.time(); pezzi, voti = [], []
+        for p in spezza(normalizza(l['testo'])):
+            migliore = None
+            for temp in (0.8, 0.65, 0.5):
+                try: wav = m.generate(p, language_id='it', temperature=temp)
+                except TypeError: wav = m.generate(p, language_id='it')
+                sim, sentito = voto(wav, p)
+                if migliore is None or sim > migliore[0]: migliore = (sim, wav, sentito)
+                if sim >= 0.85: break
+                print(f'   riprovo (somiglianza {sim:.2f}): sentito "{sentito[:80]}"', flush=True)
+            pezzi.append(migliore[1]); voti.append(migliore[0])
         wav = torch.cat([x for p in pezzi for x in (p, pausa)][:-1], dim=1)
         tmp = f'/tmp/a{n}.wav'; ta.save(tmp, wav, m.sr)
         dst = f"out/{l['dir']}/{l['chiave']}.mp3"; os.makedirs(os.path.dirname(dst), exist_ok=True)
         filtro = 'silenceremove=start_periods=1:start_threshold=-45dB' + (',atempo=0.95' if l['liv'] == 'el' else '')
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', filtro, '-ac', '1', '-b:a', '64k', dst], check=True)
-        fatti.append({'dir': l['dir'], 'chiave': l['chiave'], 'hash': l['hash']})
-        print(f"[{j + 1}/{len(blocco)}] {l['dir']}/{l['chiave']} {time.time() - t0:.0f}s", flush=True)
+        subprocess.run([FF, '-y', '-v', 'error', '-i', tmp, '-af', filtro, '-ac', '1', '-b:a', '64k', dst], check=True)
+        fatti.append({'dir': l['dir'], 'chiave': l['chiave'], 'hash': l['hash'], 'voto': round(min(voti), 2)})
+        print(f"[{j + 1}/{len(blocco)}] {l['dir']}/{l['chiave']} voto {min(voti):.2f} {time.time() - t0:.0f}s", flush=True)
     json.dump(fatti, open(f'out/fatti-{n}.json', 'w'))
 
 
@@ -99,6 +134,8 @@ def applica():
             man = json.load(open(mp)) if os.path.exists(mp) else {}
             man[x['chiave']] = x['hash']; json.dump(man, open(mp, 'w'), indent=1, sort_keys=True); tot += 1
     print(tot, 'audio aggiornati')
+    deboli = [x for f in glob.glob('out/fatti-*.json') for x in json.load(open(f)) if x.get('voto', 1) < 0.85]
+    for x in deboli: print(f"Da riascoltare: {x['dir']}/{x['chiave']} (voto {x['voto']})")
 
 
 if __name__ == '__main__':

@@ -46,12 +46,11 @@ jobs:
           path: |
             ~/.cache/pip
             ~/.cache/huggingface
-          key: chatterbox-mtl-v1
+          key: chatterbox-mtl-v2
       - name: Installa
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q chatterbox-tts num2words
+          pip install -q chatterbox-tts num2words faster-whisper imageio-ffmpeg
       - name: Genera blocco ${{ matrix.blocco }}
         run: python tools/voci/audio_lezioni.py genera ${{ matrix.blocco }}
       - uses: actions/upload-artifact@v4
