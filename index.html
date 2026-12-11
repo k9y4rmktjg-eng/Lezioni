@@ -39,16 +39,12 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .pcard:hover{transform:translateY(-2px);transition:transform .15s}
 .how{margin-top:26px;padding:16px 20px;border-radius:16px;background:var(--card);border:2px dashed var(--line)}
 .how b{color:var(--pen)}
-.vp{border-style:solid}.vp select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px;max-width:100%}
-.vp button{min-height:44px;padding:6px 14px}.okv{color:var(--ok);font-weight:800}
-.warn{margin:12px 0 4px;color:var(--ko);font-weight:700}.guide{margin:6px 0 0;padding-left:22px}.guide li{margin:6px 0}
 </style>
 <section id="home" class="wrap">
   <h1>Le mie lezioni animate</h1>
   <p class="sub">Scegli chi studia. La lezione scorre a schede con la voce, ti fa qualche domanda a metà e alla fine c'è il quiz con le stelle.</p>
-  <div class="prof" id="profList"></div>
-  <div class="how vp" id="vpanel"><b>Voce:</b> caricamento…</div>
-  <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat dicendo materia e classe, e carica su GitHub il file <b>lezione-….json</b> che ti restituisce: comparirà qui da solo, senza cancellare le altre.</div>
+  <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
+  <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat: la nuova lezione, con la voce già registrata, comparirà qui in cima, senza cancellare le altre.</div>
 </section>
 
 <style>
@@ -96,108 +92,49 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 
 <script>
 {
-/* ---------- DISEGNI (SVG 400x230) ---------- */
-const sky='<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#eef7ff"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b8cff"/><stop offset="1" stop-color="#1f56d6"/></linearGradient></defs><rect width="400" height="230" fill="url(#sk)"/>';
-const sun=(x,y)=>`<g class="spin" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="26" fill="#ffc83d"/><circle cx="${x-6}" cy="${y-6}" r="10" fill="#ffe08a"/>${[0,45,90,135,180,225,270,315].map(a=>`<rect x="${x-3}" y="${y-44}" width="6" height="12" rx="3" fill="#ffb21a" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`;
-const sea='<path d="M0 185 Q25 175 50 185 T100 185 T150 185 T200 185 T250 185 T300 185 T350 185 T400 185 V230 H0Z" fill="url(#se)"/><path d="M0 192 Q25 184 50 192 T100 192 T150 192 T200 192" stroke="#a9ceff" stroke-width="3" fill="none" class="wave"/>';
-const mount='<path d="M200 190 L280 80 L330 140 L360 110 L400 160 V190Z" fill="#7a8ca6"/><path d="M280 80 L296 102 L285 98 L272 104Z" fill="#fff"/><path d="M200 190 L280 80 L292 190Z" fill="#000" opacity=".08"/>';
-const cloud=(x,y,s=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="8" rx="46" ry="16" fill="#000" opacity=".06"/><circle cx="-20" cy="0" r="18" fill="${c}"/><circle cx="4" cy="-10" r="24" fill="${c}"/><circle cx="26" cy="2" r="16" fill="${c}"/><rect x="-38" y="0" width="80" height="16" rx="8" fill="${c}"/></g>`;
-const arrow=(d,c='#ff7a1a')=>`<path d="${d}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="10 8" class="flow"/>`;
-const lbl=(x,y,t,c='#18212f')=>`<text x="${x}" y="${y}" font-family="Fredoka" font-size="17" font-weight="600" fill="${c}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="5">${t}</text>`;
-const vap=(x)=>`<path d="M${x} 175 q-8 -12 0 -24 q8 -12 0 -24 q-8 -12 0 -24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9" class="rise"/>`;
-const drops=xs=>xs.map((x,i)=>`<path d="M${x} 95 q-6 10 0 14 q6 -4 0 -14z" fill="#3b8cff" class="fall" style="animation-delay:${i*.18}s"/>`).join('');
-const paper='<rect width="400" height="230" fill="#fdfbf6"/><g stroke="#e4dccb" stroke-width="1">'+Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*20+10}" x2="400" y2="${i*20+10}"/>`).join('')+'</g>';
-const tline=(items)=>{const n=items.length,w=340/(n-1||1);return paper+`<line x1="30" y1="120" x2="370" y2="120" stroke="#18212f" stroke-width="4" stroke-linecap="round"/>`+items.map((it,i)=>{const x=30+i*w,up=i%2==0;return `<g class="pop" style="animation-delay:${i*.25}s"><circle cx="${x}" cy="120" r="9" fill="${it[2]||'#d23b33'}"/><text x="${x}" y="${up?92:160}" font-family="Fredoka" font-size="20" font-weight="700" fill="${it[2]||'#d23b33'}" text-anchor="middle">${it[0]}</text><text x="${x}" y="${up?70:182}" font-family="Nunito" font-size="13" font-weight="800" fill="#18212f" text-anchor="middle">${it[1]}</text></g>`}).join('')};
-const PICS={
- viaggio:()=>sky+sun(60,52)+mount+sea+cloud(250,55,.9)+arrow('M120 165 Q110 90 205 62')+arrow('M300 75 Q360 90 340 150')+lbl(200,120,'L\'acqua viaggia!','#1f56d6'),
- evapora:()=>sky+sun(70,55)+sea+[150,190,230,270,310].map(vap).join('')+lbl(230,60,'vapore ↑','#1f56d6'),
- condensa:()=>sky+sea+`<g class="grow">${cloud(200,80,1.4)}</g>`+[150,175,200,225,250].map((x,i)=>`<circle cx="${x}" cy="${135+i%2*10}" r="4" fill="#7fb4ff" class="rise" style="animation-delay:${i*.2}s"/>`).join('')+lbl(200,40,'in alto fa freddo'),
- pioggia:()=>sky+mount+sea+cloud(130,70,1.2,'#9aa9bd')+drops([105,125,145,165])+cloud(300,60,1,'#c9d3e0')+`<g class="fall" style="animation-delay:.4s"><text x="300" y="100" font-size="22" text-anchor="middle">❄</text></g>`+lbl(130,140,'pioggia')+lbl(300,140,'neve'),
- raccolta:()=>sky+sun(50,45)+mount+`<path d="M300 140 C270 160 250 150 220 170 S170 182 150 186" stroke="#3b8cff" stroke-width="9" fill="none" stroke-linecap="round"/>`+sea+arrow('M90 170 Q60 110 120 80')+lbl(250,125,'fiume')+lbl(90,215,'mare','#fff'),
- alleanze:()=>paper+`<g class="pop"><rect x="20" y="30" width="170" height="170" rx="16" fill="#ffe3e1" stroke="#d23b33" stroke-width="3"/><text x="105" y="60" font-family="Fredoka" font-size="18" font-weight="700" fill="#d23b33" text-anchor="middle">Triplice Alleanza</text>${['Germania','Austria-Ungheria','Italia'].map((t,i)=>`<text x="105" y="${100+i*34}" font-family="Nunito" font-weight="800" font-size="16" fill="#18212f" text-anchor="middle">${t}</text>`).join('')}</g><g class="pop" style="animation-delay:.3s"><rect x="210" y="30" width="170" height="170" rx="16" fill="#e1ebff" stroke="#1f56d6" stroke-width="3"/><text x="295" y="60" font-family="Fredoka" font-size="18" font-weight="700" fill="#1f56d6" text-anchor="middle">Triplice Intesa</text>${['Francia','Regno Unito','Russia'].map((t,i)=>`<text x="295" y="${100+i*34}" font-family="Nunito" font-weight="800" font-size="16" fill="#18212f" text-anchor="middle">${t}</text>`).join('')}</g><text x="200" y="125" font-size="26" text-anchor="middle">⚔</text>`,
- domino:()=>paper+`<text x="200" y="40" font-family="Fredoka" font-size="20" font-weight="700" fill="#d23b33" text-anchor="middle">Sarajevo, 28 giugno 1914</text>`+['Austria','Russia','Germania','Francia','Regno Unito'].map((t,i)=>`<g class="tip" style="transform-origin:${60+i*70}px 190px;animation-delay:${.5+i*.35}s"><rect x="${45+i*70}" y="90" width="30" height="100" rx="5" fill="${i%2?'#1f56d6':'#d23b33'}"/><text x="${60+i*70}" y="212" font-family="Nunito" font-weight="800" font-size="12" fill="#18212f" text-anchor="middle">${t}</text></g>`).join(''),
- trincea:()=>`<rect width="400" height="230" fill="#cfd8e3"/><rect y="110" width="400" height="120" fill="#8a6a4a"/><path d="M60 110 V170 H150 V110 M250 110 V170 H340 V110" fill="#5b4430" stroke="#4a3626" stroke-width="3"/><g stroke="#555" stroke-width="2" fill="none">${[170,190,210,230].map(x=>`<path d="M${x} 108 l6 -14 l6 14 l6 -14"/>`).join('')}</g>`+lbl(105,150,'trincea','#fff')+lbl(295,150,'trincea','#fff')+lbl(200,80,'terra di nessuno'),
- italia:()=>tline([['1914','neutrale','#7a8ca6'],['apr 1915','Patto di Londra','#1f56d6'],['24 mag 1915','in guerra','#d23b33'],['ott 1917','Caporetto','#d23b33'],['nov 1918','Vittorio Veneto','#11894a']]),
- svolta:()=>paper+`<g class="pop"><rect x="30" y="50" width="155" height="130" rx="16" fill="#e1ebff"/><text x="107" y="105" font-family="Fredoka" font-size="44" font-weight="700" fill="#1f56d6" text-anchor="middle">USA</text><text x="107" y="150" font-family="Nunito" font-weight="800" font-size="17" fill="#11894a" text-anchor="middle">entrano ➜</text></g><g class="pop" style="animation-delay:.3s"><rect x="215" y="50" width="155" height="130" rx="16" fill="#ffe3e1"/><text x="292" y="105" font-family="Fredoka" font-size="38" font-weight="700" fill="#d23b33" text-anchor="middle">Russia</text><text x="292" y="150" font-family="Nunito" font-weight="800" font-size="17" fill="#d23b33" text-anchor="middle">⬅ esce</text></g><text x="200" y="30" font-family="Fredoka" font-size="20" font-weight="700" fill="#18212f" text-anchor="middle">1917</text>`,
- fine:()=>tline([['11 nov 1918','armistizio','#11894a'],['1919','Versailles','#1f56d6'],['1920','Società delle Nazioni','#ff7a1a']])+`<g>${['👑','👑','👑','👑'].map((c,i)=>`<text x="${70+i*85}" y="40" font-size="22" text-anchor="middle" class="fall" style="animation-delay:${i*.3}s">${c}</text>`).join('')}</g>`
-};
-const css='<style>.spin{animation:sp 14s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.rise{animation:ri 2.4s ease-in infinite}@keyframes ri{from{transform:translateY(20px);opacity:0}40%{opacity:1}to{transform:translateY(-50px);opacity:0}}.fall{animation:fa 1.4s ease-in infinite}@keyframes fa{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(70px);opacity:0}}.flow{animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-36}}.grow{transform-origin:200px 80px;animation:gr 1.2s ease-out}@keyframes gr{from{transform:scale(.3);opacity:0}}.pop{animation:po .6s ease-out both}@keyframes po{from{transform:translateY(12px);opacity:0}}.tip{animation:ti .5s ease-in both}@keyframes ti{to{transform:rotate(22deg)}}.wave{animation:wv 3s ease-in-out infinite alternate}@keyframes wv{to{transform:translateX(-20px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>';
-const svg=k=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.trim().replace('<svg','<svg class="pic"'):`<svg class="pic" viewBox="0 0 400 230" role="img" aria-hidden="true">${css}${(PICS[k]||PICS.viaggio)()}</svg>`;
-
-/* ---------- LEZIONI (formato riusabile) ---------- */
-let LEZ=[
-{id:'acqua',esempio:true,audio:'audio/acqua/',liv:'el',classe:'3ª elementare',materia:'Scienze',titolo:'Il ciclo dell\'acqua',scene:[
- {pic:'viaggio',h:'L\'acqua non sta mai ferma',p:'L\'acqua del mare, dei fiumi e delle nuvole è sempre la stessa: fa un lungo viaggio in cerchio. Questo viaggio si chiama ciclo dell\'acqua.'},
- {pic:'evapora',h:'1. Evaporazione',p:'Il sole scalda l\'acqua del mare. L\'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.'},
- {pic:'evapora',q:'Chi fa salire l\'acqua verso il cielo?',o:['Il vento','Il calore del sole','I pesci'],ok:1,s:'Esatto! Il sole scalda l\'acqua e la trasforma in vapore.',hint:'Pensa a cosa scalda il mare…'},
- {pic:'condensa',h:'2. Condensazione',p:'In alto fa freddo. Il vapore si raffredda e diventa tante goccioline piccolissime. Tutte insieme formano le nuvole.'},
- {pic:'pioggia',h:'3. Precipitazione',p:'Le goccioline si uniscono e diventano pesanti. Allora cadono: è la pioggia. Se fa molto freddo cade la neve, o la grandine.'},
- {pic:'pioggia',q:'Perché la pioggia cade dalle nuvole?',o:['Perché le gocce diventano pesanti','Perché la nuvola si rompe','Perché è sera'],ok:0,s:'Bravo! Quando le gocce si uniscono diventano troppo pesanti per restare su.',hint:'Pensa a quanto pesano le gocce quando si uniscono…'},
- {pic:'raccolta',h:'4. Raccolta',p:'L\'acqua caduta finisce nei fiumi, nei laghi, sotto terra e torna al mare. E da lì il viaggio ricomincia!'}],
- quiz:[
- {q:'Come si chiama il passaggio da acqua a vapore?',o:['Evaporazione','Precipitazione','Raccolta'],ok:0,s:'Evaporazione: l\'acqua scaldata diventa vapore.'},
- {q:'Di cosa sono fatte le nuvole?',o:['Di fumo','Di goccioline d\'acqua','Di cotone'],ok:1,s:'Le nuvole sono tantissime goccioline d\'acqua.'},
- {q:'Se fa molto freddo, dalle nuvole può cadere…',o:['Sabbia','Neve','Vapore'],ok:1,s:'Con molto freddo le gocce gelano: neve o grandine.'},
- {q:'Dove va l\'acqua dopo la pioggia?',o:['Sparisce per sempre','Nei fiumi, nei laghi e nel mare','Resta nelle nuvole'],ok:1,s:'Torna nei fiumi, nei laghi e nel mare, e il ciclo ricomincia.'}]},
-{id:'ww1',esempio:true,audio:'audio/ww1/',liv:'me',classe:'3ª media',materia:'Storia',titolo:'La Prima guerra mondiale',scene:[
- {pic:'alleanze',h:'Un\'Europa divisa in due blocchi',p:'All\'inizio del Novecento le grandi potenze sono rivali: nazionalismo, conquista di colonie (imperialismo) e corsa agli armamenti. Si formano due alleanze: la Triplice Alleanza e la Triplice Intesa.'},
- {pic:'domino',h:'La scintilla: Sarajevo',p:'Il 28 giugno 1914 lo studente serbo-bosniaco Gavrilo Princip uccide l\'erede al trono austriaco, l\'arciduca Francesco Ferdinando. L\'Austria-Ungheria dichiara guerra alla Serbia e, per effetto delle alleanze, entrano in guerra una dopo l\'altra le grandi potenze: come un domino.'},
- {pic:'domino',q:'Perché un attentato in una sola città scatenò una guerra mondiale?',o:['Perché Sarajevo era la capitale d\'Europa','Perché le alleanze trascinarono in guerra tutte le potenze','Perché Princip era un generale'],ok:1,s:'Giusto: le alleanze funzionarono come un domino. L\'attentato fu solo la scintilla; le cause vere erano nazionalismo, imperialismo e armamenti.',hint:'Guarda le tessere del domino: cosa le collega?'},
- {pic:'trincea',h:'La guerra di trincea',p:'Si pensava a una guerra breve, ma il fronte si blocca. I soldati vivono per mesi nelle trincee, tra fango, freddo e malattie. Ogni attacco costa migliaia di morti per pochi metri: è una guerra di logoramento.'},
- {pic:'italia',h:'E l\'Italia?',p:'Nel 1914 l\'Italia resta neutrale, anche se era nella Triplice Alleanza. Con il Patto di Londra (aprile 1915) passa dalla parte dell\'Intesa, che le promette nuovi territori, ed entra in guerra il 24 maggio 1915. Nel 1917 subisce la grave sconfitta di Caporetto; nel 1918 vince a Vittorio Veneto.'},
- {pic:'italia',q:'Da che parte combatté l\'Italia?',o:['Con la Triplice Alleanza, come previsto','Con l\'Intesa, dopo il Patto di Londra','Rimase neutrale fino alla fine'],ok:1,s:'Esatto: col Patto di Londra del 1915 l\'Italia cambiò schieramento in cambio di territori.',hint:'Ricorda il patto firmato nell\'aprile 1915…'},
- {pic:'svolta',h:'1917: l\'anno della svolta',p:'Gli Stati Uniti entrano in guerra con l\'Intesa e portano uomini e mezzi freschi. La Russia, sconvolta dalla rivoluzione, esce dal conflitto (pace di Brest-Litovsk, 1918).'},
- {pic:'fine',h:'La fine e le conseguenze',p:'L\'11 novembre 1918 la Germania firma l\'armistizio. I morti sono milioni. Con il Trattato di Versailles (1919) la Germania è punita duramente. Spariscono quattro imperi: tedesco, austro-ungarico, russo e ottomano. Nasce la Società delle Nazioni per mantenere la pace.'}],
- quiz:[
- {q:'Quale evento fece scoppiare la guerra?',o:['L\'invasione della Francia','L\'attentato di Sarajevo del 1914','La rivoluzione russa'],ok:1,s:'L\'assassinio di Francesco Ferdinando a Sarajevo, 28 giugno 1914.'},
- {q:'Quali paesi formavano la Triplice Intesa?',o:['Francia, Regno Unito, Russia','Germania, Austria-Ungheria, Italia','Italia, Francia, USA'],ok:0,s:'Intesa: Francia, Regno Unito e Russia.'},
- {q:'Che cos\'è una guerra di logoramento?',o:['Una guerra lampo di pochi giorni','Una guerra lunga e immobile che consuma uomini e risorse','Una guerra combattuta solo in mare'],ok:1,s:'Il fronte non si muove: vince chi resiste più a lungo.'},
- {q:'Quando entra in guerra l\'Italia?',o:['28 giugno 1914','24 maggio 1915','11 novembre 1918'],ok:1,s:'Il 24 maggio 1915, dalla parte dell\'Intesa.'},
- {q:'Quale fu una conseguenza della guerra?',o:['La nascita dell\'Impero austro-ungarico','La fine di quattro grandi imperi','La vittoria della Germania'],ok:1,s:'Caddero gli imperi tedesco, austro-ungarico, russo e ottomano.'}]}
-];
-
-/* ---------- STATO ---------- */
+/* Le lezioni sono file lezione-*.json; elenco.json (rigenerato da tools/aggiorna_elenco.py) le elenca. */
 const $=s=>document.querySelector(s);
-let L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false;
+let ELENCO=[],L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false;
+const CACHE={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=(k,cls='pic')=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.trim().replace('<svg',`<svg class="${cls}"`):`<svg class="${cls}" viewBox="0 0 400 230"></svg>`;
 
-const GOOD=/premium|enhanced|migliorat|avanzat|neural|natural|online/i;
-function itVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('it'))}catch(e){return[]}}
-const vid=v=>(v.name||'')+' '+(v.voiceURI||'');
-const isGood=v=>!!v&&GOOD.test(vid(v));
-const vlabel=v=>v.name+(/premium/i.test(vid(v))?' (Premium)':/enhanced|migliorat/i.test(vid(v))?' (Migliorata)':'');
-function score(v){let s=0;if(/premium/i.test(vid(v)))s+=40;if(isGood(v))s+=30;if(/federica|alice|luca|paola|emma|diego/i.test(v.name))s+=5;if(!v.localService)s+=3;return s}
-function pickVoice(){const vs=itVoices();if(!vs.length)return null;const saved=store.get('voce');const f=saved&&vs.find(v=>v.voiceURI===saved||v.name===saved);return f||vs.slice().sort((a,b)=>score(b)-score(a))[0]}
-function voicePanel(){const vs=itVoices(),cur=pickVoice(),box=$('#vpanel');if(!box)return;
- box.innerHTML='<b>Voce:</b> <span class="okv">✔ voce naturale registrata in ogni lezione</span>';return;
- if(NAT()){box.innerHTML='<b>Voce:</b> <span class="okv">✔ voce migliore dell\'iPad (app Lezioni)</span> <button id="vtry">▶ Prova</button>';$('#vtry').onclick=()=>{const o=voiceOn;voiceOn=true;speak('Ciao! Sono la voce che leggerà le tue lezioni.');voiceOn=o};return}
- if(!vs.length){box.innerHTML='<b>Voce:</b> nessuna voce italiana trovata su questo dispositivo. Segui la guida qui sotto.'+guide;return}
- const good=isGood(cur);
- box.innerHTML=`<b>Voce:</b> <select id="vsel" aria-label="Scegli la voce">${vs.sort((a,b)=>score(b)-score(a)).map(v=>`<option value="${esc(v.voiceURI||v.name)}" ${cur&&v===cur?'selected':''}>${esc(vlabel(v))}</option>`).join('')}</select> <button id="vtry">▶ Prova</button>${good?' <span class="okv">✔ voce di qualità</span>':`<p class="warn">Questa è la voce base, un po' robotica. Scarica una voce migliore (una volta per dispositivo, gratis):</p>${guide}`}`;
- $('#vsel').onchange=e=>{store.set('voce',e.target.value);voicePanel()};
- $('#vtry').onclick=()=>{const o=voiceOn;voiceOn=true;speak('Ciao! Sono la voce che leggerà le tue lezioni.');voiceOn=o}}
-const guide='<ol class="guide"><li><b>iPad / iPhone:</b> Impostazioni → Accessibilità → <b>Lettura e voce</b> (sezione Vista; su versioni più vecchie si chiama <b>Contenuto letto</b>) → Voci → Italiano → scarica <b>Federica (Premium)</b> oppure <b>Alice/Luca (Migliorata)</b>.</li><li><b>Mac:</b> Impostazioni di Sistema → Accessibilità → Contenuto letto → Voce di sistema → Gestisci voci → Italiano → scarica una voce Premium o Migliorata.</li><li>Poi chiudi e riapri questa pagina e scegli la voce dal menu qui sopra. Se non compare, apri la pagina in <b>Safari</b> invece che dentro l\'app Claude.</li></ol>';
-const NAT=()=>window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.voce;
+/* ---------- VOCE: MP3 registrati, altrimenti voce del dispositivo ---------- */
 let au=null;
+const pre=new Set();
+function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=L.audio+k+'.mp3';if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
 function speak(t,key){if(!voiceOn)return;stopVoice();
  if(key&&L&&L.audio){try{au=new Audio(L.audio+key+'.mp3');au.onerror=()=>{au=null;speakTTS(t)};const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
  speakTTS(t)}
-function speakTTS(t){if(NAT()){try{NAT().postMessage({testo:t,vel:L&&L.liv==='el'?0.45:0.5})}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-try{speechSynthesis.onvoiceschanged=voicePanel}catch(e){}
-function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}if(NAT()){try{NAT().postMessage({testo:''})}catch(e){}return}try{speechSynthesis.cancel()}catch(e){}}
+function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;speechSynthesis.speak(u)}catch(e){}}
+function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+/* audio utili subito dopo quello corrente */
+function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.push('s'+i+'ok','s'+i+'no');if(i+1<L.scene.length){k.push('s'+(i+1));if(L.scene[i+1].q)k.push('s'+(i+1)+'ok','s'+(i+1)+'no')}else k.push('q0');prefetch(k)}
+ else if(phase==='quiz'){const k=['q'+qi+'g','q'+qi+'s'];if(qi+1<L.quiz.length)k.push('q'+(qi+1));prefetch(k)}}
 
+/* ---------- HOME ---------- */
+async function caricaElenco(){const box=$('#profList');
+ try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home()}
+ catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
  const best=store.get('best')||{};
- $('#profList').innerHTML=LEZ.map(l=>`<button class="pcard" data-id="${l.id}">${svg(l.scene[0].pic).replace('class="pic"','class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.scene.length} schede · quiz di ${l.quiz.length}</p><span class="go">${best[l.id]!=null?'Record: '+best[l.id]+'/'+l.quiz.length+' · Ripeti →':'Inizia →'}</span></span></button>`).join('');
- document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>start(b.dataset.id));}
+ $('#profList').innerHTML=ELENCO.map(l=>`<button class="pcard" data-f="${esc(l.file)}">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.ns} schede · quiz di ${l.nq}</p><span class="go">${best[l.id]!=null?'Rifai (record '+best[l.id]+'/'+l.nq+') →':'Inizia →'}</span></span></button>`).join('');
+ document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>apri(b));}
 
-function start(id){L=LEZ.find(l=>l.id===id);i=0;phase='scene';qi=0;answers=[];
+async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)return;
+ const go=b.querySelector('.go'),old=go.textContent;
+ try{if(!CACHE[meta.file]){go.textContent='Apro…';const r=await fetch(meta.file+'?v='+meta.v);if(!r.ok)throw 0;CACHE[meta.file]=await r.json()}
+  start(CACHE[meta.file])}
+ catch(e){go.textContent='Errore di rete, riprova'}finally{setTimeout(()=>{if(go.isConnected)go.textContent=old},1500)}}
+
+/* ---------- PLAYER ---------- */
+function start(lez){L=lez;i=0;phase='scene';qi=0;answers=[];
  voiceOn=true;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);
  $('#home').style.display='none';$('#player').style.display='block';$('#player').className='wrap lvl-'+L.liv;
  $('#lt').textContent=L.titolo;$('#ltag').textContent=L.classe+' · '+L.materia;render();window.scrollTo(0,0)}
 
-function dots(){const n=L.scene.length;$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase!=='scene'?'on':''} ${s.q?'q':''}"></i>`).join('')+`<i class="q ${phase==='res'?'on':''}" title="quiz" style="width:30px;border-radius:7px"></i>`}
+function dots(){$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase!=='scene'?'on':''} ${s.q?'q':''}"></i>`).join('')+`<i class="q ${phase==='res'?'on':''}" title="quiz" style="width:30px;border-radius:7px"></i>`}
 
 function render(){dots();const st=$('#stage');
  if(phase==='scene'){const s=L.scene[i];solved=!s.q;
@@ -215,11 +152,11 @@ function render(){dots();const st=$('#stage');
   <div class="ctrl"><button id="again">↺ Rifai la lezione</button><button class="main" id="next">Torna alle lezioni</button></div></div>`;
   speak(ok+' risposte giuste su '+n);
  }
- bind()}
+ bind();if(phase!=='res')prossimiAudio()}
 
 function bind(){const p=$('#prev'),n=$('#next'),a=$('#again');
  if(p)p.onclick=()=>{i--;render()};
- if(a)a.onclick=()=>start(L.id);
+ if(a)a.onclick=()=>start(L);
  if(n)n.onclick=()=>{if(phase==='scene'){if(i<L.scene.length-1)i++;else{phase='quiz';qi=0}}else if(phase==='quiz'){if(qi<L.quiz.length-1)qi++;else phase='res'}else return home();render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}}
 
 function check(b,s){const k=+b.dataset.k,fb=$('#fb');
@@ -230,20 +167,9 @@ function quizAns(b,q){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[qi]
  $('.opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ok)x.classList.add('ok')});
  if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+qi+(good?'g':'s'))}
 
-/* Lezioni aggiunte su GitHub: file lezione-*.json nella cartella principale */
-async function carica(){try{
- const r=await fetch('https://api.github.com/repos/k9y4rmktjg-eng/Lezioni/contents/?ref=main',{cache:'no-store'});if(!r.ok)return;
- const files=(await r.json()).filter(f=>/^lezione-.*\.json$/i.test(f.name));
- const ls=await Promise.all(files.map(f=>fetch(f.name+'?v='+f.sha,{cache:'no-store'}).then(x=>x.json()).catch(()=>null)));
- const ok=ls.filter(l=>l&&l.id&&Array.isArray(l.scene)&&Array.isArray(l.quiz));
- if(!ok.length)return;
- ok.sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
- LEZ=[...ok,...LEZ.filter(x=>x.esempio)];
- if($('#home').style.display!=='none')home();
-}catch(e){}}
-$('#back').onclick=()=>{home();voicePanel()};
+$('#back').onclick=home;
 $('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qi].q,'q'+qi)}};
-home();voicePanel();setTimeout(voicePanel,800);carica();
+caricaElenco();
 }
 </script>
 </body>
