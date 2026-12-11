@@ -4,7 +4,7 @@ on:
     inputs:
       motori:
         description: 'Motori da provare (JSON)'
-        default: '["kokoro","chatterbox","xtts","edge"]'
+        default: '["kokoro","chatterbox","edge"]'
 permissions:
   contents: write
 concurrency: prova-voci
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        motore: ${{ fromJSON(inputs.motori || '["kokoro","chatterbox","xtts","edge"]') }}
+        motore: ${{ fromJSON(inputs.motori || '["kokoro","chatterbox","edge"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
