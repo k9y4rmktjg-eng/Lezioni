@@ -1,0 +1,35 @@
+[
+ {
+  "motore": "rif-m1",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Resemble (uomo 1)",
+  "liv": "el",
+  "file": "rif-m1__rif__el.mp3",
+  "durata": 8.6,
+  "calcolo": 71.1,
+  "voto": 0.98,
+  "campione": "rif-m1__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-m1",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Resemble (uomo 1)",
+  "liv": "me",
+  "file": "rif-m1__rif__me.mp3",
+  "durata": 25.6,
+  "calcolo": 157.8,
+  "voto": 0.9,
+  "campione": "rif-m1__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-m1",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Resemble (uomo 1)",
+  "liv": "nu",
+  "file": "rif-m1__rif__nu.mp3",
+  "durata": 23.5,
+  "calcolo": 148.1,
+  "voto": 0.84,
+  "campione": "rif-m1__campione__ref.mp3"
+ }
+]
