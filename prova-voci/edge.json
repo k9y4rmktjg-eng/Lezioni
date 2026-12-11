@@ -4,7 +4,9 @@
   "voce": "isabella",
   "etichetta": "Microsoft Isabella (donna)",
   "liv": "el",
-  "errore": "Command '['edge-tts', '--voice', 'it-IT-IsabellaNeural', '--rate', '-5%', '--text', \"1. Evaporazione. Il sole scalda l'acqua del mare. L'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.\", '--write-media', '/tmp/isabella_el.mp3']' returned non-zero exit status 2."
+  "file": "edge__isabella__el.mp3",
+  "durata": 11.0,
+  "calcolo": 2.6
  },
  {
   "motore": "edge",
@@ -13,7 +15,7 @@
   "liv": "me",
   "file": "edge__isabella__me.mp3",
   "durata": 21.9,
-  "calcolo": 1.3
+  "calcolo": 1.0
  },
  {
   "motore": "edge",
@@ -22,14 +24,16 @@
   "liv": "nu",
   "file": "edge__isabella__nu.mp3",
   "durata": 26.1,
-  "calcolo": 4.5
+  "calcolo": 1.2
  },
  {
   "motore": "edge",
   "voce": "elsa",
   "etichetta": "Microsoft Elsa (donna)",
   "liv": "el",
-  "errore": "Command '['edge-tts', '--voice', 'it-IT-ElsaNeural', '--rate', '-5%', '--text', \"1. Evaporazione. Il sole scalda l'acqua del mare. L'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.\", '--write-media', '/tmp/elsa_el.mp3']' returned non-zero exit status 2."
+  "file": "edge__elsa__el.mp3",
+  "durata": 8.9,
+  "calcolo": 1.5
  },
  {
   "motore": "edge",
@@ -38,7 +42,7 @@
   "liv": "me",
   "file": "edge__elsa__me.mp3",
   "durata": 21.5,
-  "calcolo": 1.2
+  "calcolo": 1.1
  },
  {
   "motore": "edge",
@@ -47,14 +51,16 @@
   "liv": "nu",
   "file": "edge__elsa__nu.mp3",
   "durata": 23.6,
-  "calcolo": 6.0
+  "calcolo": 0.9
  },
  {
   "motore": "edge",
   "voce": "diego",
   "etichetta": "Microsoft Diego (uomo)",
   "liv": "el",
-  "errore": "Command '['edge-tts', '--voice', 'it-IT-DiegoNeural', '--rate', '-5%', '--text', \"1. Evaporazione. Il sole scalda l'acqua del mare. L'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.\", '--write-media', '/tmp/diego_el.mp3']' returned non-zero exit status 2."
+  "file": "edge__diego__el.mp3",
+  "durata": 11.1,
+  "calcolo": 1.4
  },
  {
   "motore": "edge",
@@ -63,7 +69,7 @@
   "liv": "me",
   "file": "edge__diego__me.mp3",
   "durata": 22.9,
-  "calcolo": 1.2
+  "calcolo": 0.9
  },
  {
   "motore": "edge",
@@ -72,14 +78,16 @@
   "liv": "nu",
   "file": "edge__diego__nu.mp3",
   "durata": 27.0,
-  "calcolo": 3.5
+  "calcolo": 1.0
  },
  {
   "motore": "edge",
   "voce": "giuseppe",
   "etichetta": "Microsoft Giuseppe (uomo)",
   "liv": "el",
-  "errore": "Command '['edge-tts', '--voice', 'it-IT-GiuseppeMultilingualNeural', '--rate', '-5%', '--text', \"1. Evaporazione. Il sole scalda l'acqua del mare. L'acqua diventa vapore, leggero e invisibile, e sale verso il cielo.\", '--write-media', '/tmp/giuseppe_el.mp3']' returned non-zero exit status 2."
+  "file": "edge__giuseppe__el.mp3",
+  "durata": 10.4,
+  "calcolo": 14.9
  },
  {
   "motore": "edge",
@@ -88,7 +96,7 @@
   "liv": "me",
   "file": "edge__giuseppe__me.mp3",
   "durata": 19.9,
-  "calcolo": 1.2
+  "calcolo": 0.9
  },
  {
   "motore": "edge",
@@ -97,6 +105,6 @@
   "liv": "nu",
   "file": "edge__giuseppe__nu.mp3",
   "durata": 23.7,
-  "calcolo": 35.7
+  "calcolo": 1.0
  }
 ]
