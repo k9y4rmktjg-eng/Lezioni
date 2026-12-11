@@ -68,11 +68,8 @@ elif ENG.startswith('rif-'):
     nome = ENG[4:]; ref = f'/tmp/rif_{nome}.wav'
     FRASE = ('Buongiorno a tutti! Oggi impariamo insieme una cosa nuova. Ascoltate con attenzione, '
              'poi proverete a rispondere alle domande: sono sicura che andrà benissimo.')
-    if nome in ('sara', 'nicola'):
-        import soundfile as sf
-        from kokoro_onnx import Kokoro
-        k = Kokoro('/tmp/kok/kokoro-v1.0.onnx', '/tmp/kok/voices-v1.0.bin')
-        a, sr = k.create(FRASE, voice={'sara': 'if_sara', 'nicola': 'im_nicola'}[nome], speed=0.95, lang='it'); sf.write(ref, a, sr)
+    if nome in ('sara', 'nicola'):   # campioni creati con Kokoro e salvati nel repo
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'tools/voci/rif/{nome}.wav', '-ac', '1', ref], check=True)
         et = f'Chatterbox + riferimento italiano Kokoro {nome.capitalize()}'
     else:
         src = f'/tmp/rif_{nome}.flac'
