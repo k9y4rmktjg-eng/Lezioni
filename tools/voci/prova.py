@@ -70,7 +70,7 @@ elif ENG == 'edge':
     for v, et in [('it-IT-IsabellaNeural', 'Microsoft Isabella (donna)'), ('it-IT-ElsaNeural', 'Microsoft Elsa (donna)'),
                   ('it-IT-DiegoNeural', 'Microsoft Diego (uomo)'), ('it-IT-GiuseppeMultilingualNeural', 'Microsoft Giuseppe (uomo)')]:
         def fn(t, liv, w, v=v):
-            subprocess.run(['edge-tts', '--voice', v, '--rate', '-5%' if liv == 'el' else '+0%', '--text', t,
+            subprocess.run(['edge-tts', '--voice', v, '--rate=' + ('-5%' if liv == 'el' else '+0%'), '--text', t,
                             '--write-media', w.replace('.wav', '.mp3')], check=True)
             os.rename(w.replace('.wav', '.mp3'), w)
         registra(v.split('-')[2].replace('Neural', '').replace('Multilingual', '').lower(), et, fn)
