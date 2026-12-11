@@ -1,0 +1,76 @@
+name: Audio lezioni
+# Ogni volta che una lezione viene aggiunta o modificata: genera solo gli audio nuovi/cambiati
+# con Chatterbox, divisi su più computer in parallelo, poi aggiorna elenco.json e pubblica.
+on:
+  push:
+    branches: [main]
+    paths: ['lezione-*.json', 'tools/voci/audio_lezioni.py', 'tools/voci/testo.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: audio-lezioni
+  cancel-in-progress: false
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    outputs:
+      blocchi: ${{ steps.p.outputs.blocchi }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          n=$(python3 tools/voci/audio_lezioni.py piano)
+          echo "blocchi=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: lavori, path: lavori.json }
+
+  voce:
+    needs: piano
+    if: needs.piano.outputs.blocchi != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        blocco: ${{ fromJSON(needs.piano.outputs.blocchi) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: lavori }
+      - name: Cache librerie e modello
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: chatterbox-mtl-v1
+      - name: Installa
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts num2words
+      - name: Genera blocco ${{ matrix.blocco }}
+        run: python tools/voci/audio_lezioni.py genera ${{ matrix.blocco }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'audio-${{ matrix.blocco }}', path: out/ }
+
+  pubblica:
+    needs: [piano, voce]
+    if: always() && needs.piano.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'audio-*', path: out, merge-multiple: true }
+        continue-on-error: true
+      - name: Applica audio, aggiorna elenco e pubblica
+        run: |
+          python3 tools/voci/audio_lezioni.py applica
+          python3 tools/aggiorna_elenco.py
+          git config user.name k9y4rmktjg-eng && git config user.email k9y4rmktjg-eng@users.noreply.github.com
+          git add audio elenco.json
+          git commit -m "Audio lezioni (Chatterbox) ed elenco aggiornati" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
