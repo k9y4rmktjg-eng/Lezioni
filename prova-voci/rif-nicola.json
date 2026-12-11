@@ -1,0 +1,35 @@
+[
+ {
+  "motore": "rif-nicola",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Nicola",
+  "liv": "el",
+  "file": "rif-nicola__rif__el.mp3",
+  "durata": 9.7,
+  "calcolo": 87.9,
+  "voto": 0.98,
+  "campione": "rif-nicola__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-nicola",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Nicola",
+  "liv": "me",
+  "file": "rif-nicola__rif__me.mp3",
+  "durata": 26.5,
+  "calcolo": 189.7,
+  "voto": 0.88,
+  "campione": "rif-nicola__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-nicola",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Nicola",
+  "liv": "nu",
+  "file": "rif-nicola__rif__nu.mp3",
+  "durata": 25.0,
+  "calcolo": 178.1,
+  "voto": 0.92,
+  "campione": "rif-nicola__campione__ref.mp3"
+ }
+]

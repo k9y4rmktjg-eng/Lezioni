@@ -1,0 +1,35 @@
+[
+ {
+  "motore": "rif-sara",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Sara",
+  "liv": "el",
+  "file": "rif-sara__rif__el.mp3",
+  "durata": 9.7,
+  "calcolo": 72.6,
+  "voto": 0.98,
+  "campione": "rif-sara__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-sara",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Sara",
+  "liv": "me",
+  "file": "rif-sara__rif__me.mp3",
+  "durata": 24.4,
+  "calcolo": 142.0,
+  "voto": 0.8,
+  "campione": "rif-sara__campione__ref.mp3"
+ },
+ {
+  "motore": "rif-sara",
+  "voce": "rif",
+  "etichetta": "Chatterbox + riferimento italiano Kokoro Sara",
+  "liv": "nu",
+  "file": "rif-sara__rif__nu.mp3",
+  "durata": 25.9,
+  "calcolo": 153.1,
+  "voto": 0.91,
+  "campione": "rif-sara__campione__ref.mp3"
+ }
+]
