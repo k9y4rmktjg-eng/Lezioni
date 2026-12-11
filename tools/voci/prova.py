@@ -16,8 +16,9 @@ risultati = []
 
 def to_mp3(src, name):
     dst = f'{OUT}/{name}.mp3'
+    lento = ',atempo=0.9' if ENG.startswith('rif-') else ''   # voce di riferimento: un po' più lenta
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af',
-                    'silenceremove=start_periods=1:start_threshold=-45dB', '-ac', '1', '-b:a', '64k', dst], check=True)
+                    'silenceremove=start_periods=1:start_threshold=-45dB' + lento, '-ac', '1', '-b:a', '64k', dst], check=True)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', dst],
                              capture_output=True, text=True).stdout.strip() or 0)
     return dst, d
@@ -34,7 +35,8 @@ def registra(voce, etichetta, fn):
         calcolo = time.time() - t0
         mp3, durata = to_mp3(wav, f'{ENG}__{voce}__{liv}')
         risultati.append({'motore': ENG, 'voce': voce, 'etichetta': etichetta, 'liv': liv, 'file': os.path.basename(mp3),
-                          'durata': round(durata, 1), 'calcolo': round(calcolo, 1)})
+                          'durata': round(durata, 1), 'calcolo': round(calcolo, 1),
+                          **({'voto': round(fn.voto, 2)} if hasattr(fn, 'voto') else {})})
         print(voce, liv, f'audio {durata:.1f}s, calcolo {calcolo:.1f}s')
 
 if ENG == 'kokoro':
@@ -56,6 +58,46 @@ elif ENG == 'chatterbox':
     def fn(t, liv, w):
         wav = m.generate(t, language_id='it'); ta.save(w, wav, m.sr)
     registra('default', 'Chatterbox (voce predefinita)', fn)
+
+elif ENG.startswith('rif-'):
+    # Chatterbox con una voce di riferimento italiana (clonazione dal campione)
+    import difflib, re, urllib.request, torch, torchaudio as ta
+    _load = torch.load
+    torch.load = lambda *a, **kw: _load(*a, **{**kw, 'map_location': torch.device('cpu')})
+    torch.set_num_threads(os.cpu_count() or 4)
+    nome = ENG[4:]; ref = f'/tmp/rif_{nome}.wav'
+    FRASE = ('Buongiorno a tutti! Oggi impariamo insieme una cosa nuova. Ascoltate con attenzione, '
+             'poi proverete a rispondere alle domande: sono sicura che andrà benissimo.')
+    if nome in ('sara', 'nicola'):
+        import soundfile as sf
+        from kokoro_onnx import Kokoro
+        k = Kokoro('/tmp/kok/kokoro-v1.0.onnx', '/tmp/kok/voices-v1.0.bin')
+        a, sr = k.create(FRASE, voice={'sara': 'if_sara', 'nicola': 'im_nicola'}[nome], speed=0.95, lang='it'); sf.write(ref, a, sr)
+        et = f'Chatterbox + riferimento italiano Kokoro {nome.capitalize()}'
+    else:
+        src = f'/tmp/rif_{nome}.flac'
+        urllib.request.urlretrieve(f'https://storage.googleapis.com/chatterbox-demo-samples/mtl_prompts/it_{nome}.flac', src)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-ac', '1', ref], check=True)
+        et = f'Chatterbox + riferimento italiano Resemble ({"uomo" if nome.startswith("m") else "donna"} {nome[1:]})'
+    shutil_ref = f'{OUT}/rif-{nome}__campione__ref.mp3'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', ref, '-ac', '1', '-b:a', '64k', shutil_ref], check=True)
+    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+    from faster_whisper import WhisperModel
+    m = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+    asr = WhisperModel('small', device='cpu', compute_type='int8')
+    from audio_lezioni import spezza, parole
+    def fn(t, liv, w):
+        pausa = torch.zeros(1, int(m.sr * 0.25))
+        def gen(p):
+            try: return m.generate(p, language_id='it', audio_prompt_path=ref, cfg_weight=0.3)   # ritmo più calmo
+            except TypeError: return m.generate(p, language_id='it', audio_prompt_path=ref)
+        pezzi = [gen(p) for p in spezza(t)]
+        ta.save(w, torch.cat([x for p in pezzi for x in (p, pausa)][:-1], dim=1), m.sr)
+        segs, _ = asr.transcribe(w, language='it', beam_size=1)
+        fn.voto = difflib.SequenceMatcher(None, parole(t), parole(' '.join(x.text for x in segs))).ratio()
+    registra('rif', et, fn)
+    for r in risultati:
+        r.setdefault('campione', os.path.basename(shutil_ref))
 
 elif ENG == 'xtts':
     os.environ['COQUI_TOS_AGREED'] = '1'

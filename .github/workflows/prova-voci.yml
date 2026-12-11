@@ -30,6 +30,8 @@ jobs:
             chatterbox) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q chatterbox-tts ;;
             xtts) pip install -q 'torch==2.8.*' 'torchaudio==2.8.*' --index-url https://download.pytorch.org/whl/cpu && pip install -q coqui-tts six 'transformers==4.46.2' 'torch==2.8.*' 'torchaudio==2.8.*' ;;
             edge) pip install -q edge-tts ;;
+            rif-*) pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q chatterbox-tts faster-whisper kokoro-onnx soundfile
+                   mkdir -p /tmp/kok && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sL -o /tmp/kok/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done ;;
           esac
       - name: Genera
         run: python tools/voci/prova.py ${{ matrix.motore }}
