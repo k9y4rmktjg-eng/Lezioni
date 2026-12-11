@@ -3,12 +3,15 @@
 Uso (da GitHub Actions): python3 tools/voci/prova.py <motore>   motore = kokoro | chatterbox | xtts | edge
 Scrive out/<motore>__<voce>__<el|me>.mp3 e out/<motore>.json"""
 import json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from testo import normalizza
 
 ENG = sys.argv[1]
 OUT = 'out'; os.makedirs(OUT, exist_ok=True)
 A = json.load(open('lezione-scienze-ciclo-acqua.json'))['scene'][1]
 B = json.load(open('lezione-storia-prima-guerra-mondiale.json'))['scene'][1]
-TESTI = {'el': A['h'] + '. ' + A['p'], 'me': B['h'] + '. ' + B['p']}
+C = json.load(open('lezione-storia-prima-guerra-mondiale.json'))['scene'][-1]
+TESTI = {'el': A['h'] + '. ' + A['p'], 'me': B['h'] + '. ' + B['p'], 'nu': C['h'] + '. ' + C['p']}
 risultati = []
 
 def to_mp3(src, name):
@@ -25,7 +28,7 @@ def registra(voce, etichetta, fn):
         wav = f'/tmp/{voce}_{liv}.wav'
         t0 = time.time()
         try:
-            fn(testo, liv, wav)
+            fn(testo if ENG == 'edge' else normalizza(testo), liv, wav)
         except Exception as e:
             print('ERRORE', voce, liv, e); risultati.append({'motore': ENG, 'voce': voce, 'etichetta': etichetta, 'liv': liv, 'errore': str(e)[:300]}); continue
         calcolo = time.time() - t0

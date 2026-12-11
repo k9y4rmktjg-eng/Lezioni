@@ -11,7 +11,7 @@ righe = []
 for (mot, v), rs in sorted(voci.items(), key=lambda x: ordine.index(x[0][0]) if x[0][0] in ordine else 9):
     et = html.escape(rs[0]['etichetta'])
     celle = []
-    for liv, nome in [('el', 'Elementari – Il ciclo dell\'acqua'), ('me', 'Medie – Prima guerra mondiale')]:
+    for liv, nome in [('el', 'Elementari – Il ciclo dell\'acqua'), ('me', 'Medie – Prima guerra mondiale'), ('nu', 'Medie – Date e numeri')]:
         r = next((x for x in rs if x['liv'] == liv), None)
         if not r: continue
         if r.get('errore'):
@@ -30,7 +30,7 @@ section{{background:#fff;border:2px solid #e3e8f2;border-radius:18px;padding:16p
 h2{{margin:0 0 10px;font-size:21px}}.c{{margin:10px 0}}audio{{width:100%;margin-top:6px}}
 .t{{margin:4px 0 0;font-size:13px;color:#5b6678}}.err{{color:#d23b33;font-size:14px}}
 </style></head><body><div class="w"><h1>Prova voci</h1>
-<p>Stesse frasi lette da voci diverse. Ascoltale con le cuffie e scegli una voce per le <b>elementari</b> e una per le <b>medie</b>.</p>
+<p>Novità: ora i numeri e le date vengono trasformati in parole prima della lettura (Chatterbox e Kokoro).</p><p>Stesse frasi lette da voci diverse. Ascoltale con le cuffie e scegli una voce per le <b>elementari</b> e una per le <b>medie</b>.</p>
 {"".join(righe)}
 <p class="t">Il “calcolo” è il tempo impiegato dai computer di GitHub: indica quanto è lenta la voce da generare.</p>
 </div></body></html>'''
