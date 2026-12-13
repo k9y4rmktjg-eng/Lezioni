@@ -48,5 +48,7 @@ ids = [l['id'] for l in elenco]
 if len(ids) != len(set(ids)): print('ERRORE: id ripetuti', ids); sys.exit(1)
 elenco.sort(key=lambda l: l['data'], reverse=True)
 elenco.sort(key=lambda l: l['esempio'])
-json.dump({'lezioni': elenco}, open('elenco.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+mc = 'audio/comuni/manifest.json'
+comuni_av = hashlib.sha1(open(mc, 'rb').read()).hexdigest()[:8] if os.path.exists(mc) else ''
+json.dump({'lezioni': elenco, 'comuni': comuni_av}, open('elenco.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'elenco.json: {len(elenco)} lezioni, {os.path.getsize("elenco.json")//1024} KB')

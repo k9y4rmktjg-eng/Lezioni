@@ -149,7 +149,7 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 {
 /* Le lezioni sono file lezione-*.json; elenco.json (rigenerato da tools/aggiorna_elenco.py) le elenca. */
 const $=s=>document.querySelector(s);
-let ELENCO=[],L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false,qlist=[],ripasso=false,dir='va';
+let COMUNI=null,ELENCO=[],L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false,qlist=[],ripasso=false,dir='va';
 const CACHE={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,7 +158,7 @@ const svg=(k,cls='pic')=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.tr
 /* ---------- VOCE: MP3 registrati, altrimenti voce del dispositivo ---------- */
 let au=null;
 const pre=new Set();
-const aurl=k=>L.audio+k+'.mp3'+(L.av?'?v='+L.av:'');
+const aurl=k=>k.startsWith('comuni/')?'audio/'+k+'.mp3'+(COMUNI?'?v='+COMUNI:''):L.audio+k+'.mp3'+(L.av?'?v='+L.av:'');
 function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=aurl(k);if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
 /* evidenzia la frase letta: con gli MP3 stima la posizione dal tempo trascorso, con la voce del dispositivo usa i "confini" delle parole */
 function evidenzia(pos){document.querySelectorAll('.fr').forEach(f=>f.classList.toggle('now',pos>=+f.dataset.a&&pos<+f.dataset.b))}
@@ -177,7 +177,8 @@ function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.pu
  else if(phase==='quiz'){const n=qlist[qi],k=['q'+n+'g','q'+n+'s'];if(qi+1<qlist.length)k.push('q'+qlist[qi+1]);prefetch(k)}}
 
 /* ---------- OFFLINE: copia di lezioni e audio sul dispositivo ---------- */
-function offlineSync(){try{const sw=navigator.serviceWorker;if(!sw)return;sw.ready.then(r=>{(sw.controller||r.active).postMessage({tipo:'sync',elenco:ELENCO})})}catch(e){}}
+const frasiComuni=()=>{const u=[];for(let n=1;n<=10;n++)for(let ok=0;ok<=n;ok++)u.push(new URL('audio/comuni/r'+ok+'_'+n+'.mp3'+(COMUNI?'?v='+COMUNI:''),location.href).href);return u};
+function offlineSync(){try{const sw=navigator.serviceWorker;if(!sw)return;sw.ready.then(r=>{(sw.controller||r.active).postMessage({tipo:'sync',elenco:ELENCO,comuni:COMUNI==null?[]:frasiComuni()})})}catch(e){}}
 try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
  let ricarica=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ricarica){ricarica=false;location.reload()}});
  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{},box=$('#offline');if(d.tipo!=='offline'||!box)return;
@@ -186,7 +187,7 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{u
 
 /* ---------- HOME ---------- */
 async function caricaElenco(){const box=$('#profList');
- try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home();offlineSync()}
+ try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;const E=await r.json();ELENCO=E.lezioni||[];COMUNI=E.comuni==null?null:E.comuni;home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
 const MAT={scienze:'#2f9a62',storia:'#c8592e',geografia:'#2c78c9',italiano:'#7b52c7',matematica:'#d39416',inglese:'#c73b6c',grammatica:'#7b52c7',arte:'#d0457a',musica:'#3a8f8f',tecnologia:'#50709a'};
 const colore=m=>MAT[String(m).toLowerCase().split(/\s/)[0]]||'#5b6b88';
@@ -230,11 +231,12 @@ function render(){dots();const st=$('#stage');st.classList.remove('va','torna');
   st.innerHTML=`<div class="foto">${svg(L.scene[Math.min(n,L.scene.length-1)].pic)}</div><div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${esc(q.q)}</p><div class="opts">${bottoni(q.o)}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
   st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q,n));speak(q.q,'q'+n);
  }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=nStelle(ok,n);
+  const frase1=(ok===0?'Nessuna risposta giusta':ok===1?'Una risposta giusta':ok+' risposte giuste')+' su '+n,frase2=stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!';
   if(!ripasso){const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}}
-  st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
+  st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${frase1}</h3><p style="margin:0 auto">${frase2}</p>
   ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
   <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
-  speak(ok+' risposte giuste su '+n);if(stars===3)festa();
+  speak(frase1+'. '+frase2,n<=10?'comuni/r'+ok+'_'+n:null);if(stars===3)festa();
  }
  bind();if(phase!=='res')prossimiAudio()}
 

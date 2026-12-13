@@ -73,7 +73,7 @@ async function avvisa(msg) {
 }
 
 let inCorso = null;
-async function sync(elenco) {
+async function sync(elenco, comuni) {
   const c = await caches.open(VER), scope = self.registration.scope;
   const voluti = new Set(), lista = [];
   // copia dell'elenco (alla prima visita la pagina lo ha scaricato prima che il service worker fosse attivo)
@@ -93,6 +93,7 @@ async function sync(elenco) {
       voluti.add(ua); lista.push(ua);
     }
   }
+  for (const u of (comuni || [])) { voluti.add(u); lista.push(u); }
   let fatti = 0, errori = 0;
   const mancanti = [];
   for (const u of lista) { if (await c.match(u)) fatti++; else mancanti.push(u); }
@@ -115,7 +116,7 @@ async function sync(elenco) {
 
 self.addEventListener('message', e => {
   if (e.data && e.data.tipo === 'sync') {
-    const lavoro = (inCorso || Promise.resolve()).then(() => sync(e.data.elenco)).catch(() => {});
+    const lavoro = (inCorso || Promise.resolve()).then(() => sync(e.data.elenco, e.data.comuni)).catch(() => {});
     inCorso = lavoro;
     e.waitUntil(lavoro);
   }

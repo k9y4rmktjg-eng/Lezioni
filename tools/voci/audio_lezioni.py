@@ -40,12 +40,30 @@ def cartella(L):
     return (L.get('audio') or f"audio/{L['id']}/").rstrip('/')
 
 
+MAX_DOMANDE = 10   # frasi del risultato del quiz pronte fino a quiz di 10 domande
+
+
+def risultato(ok, n):
+    """Stessa frase che mostra la pagina alla fine del quiz (index.html, funzione render)."""
+    stelle = 3 if ok == n else 2 if ok >= n * 0.6 else 1 if ok > 0 else 0
+    inizio = 'Nessuna risposta giusta' if ok == 0 else 'Una risposta giusta' if ok == 1 else f'{ok} risposte giuste'
+    fine = 'Perfetto, hai capito tutto!' if stelle == 3 else 'Molto bene! Ripassa quelle sbagliate.' if stelle == 2 else 'Rivediamo insieme la lezione: ce la fai!'
+    return f'{inizio} su {n}. {fine}'
+
+
+def comuni():
+    """Frasi uguali per tutte le lezioni, in audio/comuni/ (chiavi r<giuste>_<domande>)."""
+    return {'id': 'comuni', 'liv': 'me', 'audio': 'audio/comuni/'}, \
+           {f'r{ok}_{n}': risultato(ok, n) for n in range(1, MAX_DOMANDE + 1) for ok in range(n + 1)}
+
+
 def piano():
     lavori = []
-    for f in sorted(glob.glob('lezione-*.json')):
-        L = json.load(open(f)); d = cartella(L)
+    gruppi = [(json.load(open(f)), None) for f in sorted(glob.glob('lezione-*.json'))] + [comuni()]
+    for L, T in gruppi:
+        d = cartella(L)
         man = json.load(open(f'{d}/manifest.json')) if os.path.exists(f'{d}/manifest.json') else {}
-        for k, t in testi(L).items():
+        for k, t in (T or testi(L)).items():
             h = impronta(t, L['liv'])
             if man.get(k) != h or not os.path.exists(f'{d}/{k}.mp3'):
                 lavori.append({'dir': d, 'chiave': k, 'testo': t, 'liv': L['liv'], 'hash': h})
