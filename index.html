@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lezioni animate</title>
 <meta name="claude:search" content="Lettore di lezioni animate e interattive per ripassare pagine di libro di scuola, con due livelli: terza elementare e terza media. Ogni lezione scorre a schede illustrate con voce narrante, domande a metà percorso e quiz finale con stelle. Sceglie da sola la voce italiana migliore del dispositivo e guida a scaricarne una di qualità. Pensato per iPad, aspetto da quaderno a quadretti colorato.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lezioni">
+<meta name="theme-color" content="#1f56d6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +50,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
   <h1>Le mie lezioni animate</h1>
   <p class="sub">Scegli chi studia. La lezione scorre a schede con la voce, ti fa qualche domanda a metà e alla fine c'è il quiz con le stelle.</p>
   <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
+  <p class="note" id="offline" aria-live="polite"></p>
   <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat: la nuova lezione, con la voce già registrata, comparirà qui in cima, senza cancellare le altre.</div>
 </section>
 
@@ -103,9 +110,10 @@ const svg=(k,cls='pic')=>(typeof k==='string'&&k.trim().startsWith('<svg'))?k.tr
 /* ---------- VOCE: MP3 registrati, altrimenti voce del dispositivo ---------- */
 let au=null;
 const pre=new Set();
-function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=L.audio+k+'.mp3';if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
+const aurl=k=>L.audio+k+'.mp3'+(L.av?'?v='+L.av:'');
+function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=aurl(k);if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
 function speak(t,key){if(!voiceOn)return;stopVoice();
- if(key&&L&&L.audio){try{au=new Audio(L.audio+key+'.mp3');au.onerror=()=>{au=null;speakTTS(t)};const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
+ if(key&&L&&L.audio){try{au=new Audio(aurl(key));au.onerror=()=>{au=null;speakTTS(t)};const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
  speakTTS(t)}
 function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;speechSynthesis.speak(u)}catch(e){}}
 function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
@@ -113,9 +121,16 @@ function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesi
 function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.push('s'+i+'ok','s'+i+'no');if(i+1<L.scene.length){k.push('s'+(i+1));if(L.scene[i+1].q)k.push('s'+(i+1)+'ok','s'+(i+1)+'no')}else k.push('q0');prefetch(k)}
  else if(phase==='quiz'){const k=['q'+qi+'g','q'+qi+'s'];if(qi+1<L.quiz.length)k.push('q'+(qi+1));prefetch(k)}}
 
+/* ---------- OFFLINE: copia di lezioni e audio sul dispositivo ---------- */
+function offlineSync(){try{const sw=navigator.serviceWorker;if(!sw)return;sw.ready.then(r=>{(sw.controller||r.active).postMessage({tipo:'sync',elenco:ELENCO})})}catch(e){}}
+try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{},box=$('#offline');if(d.tipo!=='offline'||!box)return;
+  if(!navigator.onLine&&d.fatti<d.tot){box.textContent='📴 Senza connessione: '+d.fatti+' audio su '+d.tot+' disponibili.';return}
+  box.textContent=d.fatti>=d.tot?'✅ Tutte le lezioni sono disponibili anche senza internet.':(d.finito?'⚠️ Copia offline incompleta ('+d.fatti+' su '+d.tot+'): riprova con la connessione.':'⬇️ Salvo le lezioni per usarle senza internet: '+d.fatti+' su '+d.tot+'…')})}}catch(e){}
+
 /* ---------- HOME ---------- */
 async function caricaElenco(){const box=$('#profList');
- try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home()}
+ try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
  const best=store.get('best')||{};
@@ -125,7 +140,7 @@ function home(){stopVoice();$('#player').style.display='none';$('#home').style.d
 async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)return;
  const go=b.querySelector('.go'),old=go.textContent;
  try{if(!CACHE[meta.file]){go.textContent='Apro…';const r=await fetch(meta.file+'?v='+meta.v);if(!r.ok)throw 0;CACHE[meta.file]=await r.json()}
-  start(CACHE[meta.file])}
+  CACHE[meta.file].av=meta.av||'';start(CACHE[meta.file])}
  catch(e){go.textContent='Errore di rete, riprova'}finally{setTimeout(()=>{if(go.isConnected)go.textContent=old},1500)}}
 
 /* ---------- PLAYER ---------- */

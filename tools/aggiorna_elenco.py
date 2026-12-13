@@ -37,6 +37,9 @@ for f in sorted(glob.glob('lezione-*.json')):
         'liv': L['liv'], 'classe': L['classe'], 'materia': L['materia'], 'titolo': L['titolo'],
         'ns': len(L['scene']), 'nq': len(L['quiz']), 'esempio': bool(L.get('esempio')),
         'cover': L['scene'][0].get('pic', ''),
+        # versione degli audio: cambia quando vengono rigenerati (serve alla copia offline sull'iPad)
+        'av': hashlib.sha1(open(os.path.join(a, 'manifest.json'), 'rb').read()).hexdigest()[:8]
+              if a and os.path.exists(os.path.join(a, 'manifest.json')) else '',
     })
 
 if errori:
