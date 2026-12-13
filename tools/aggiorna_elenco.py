@@ -17,12 +17,25 @@ for f in sorted(glob.glob('lezione-*.json')):
     for k in ('id', 'liv', 'classe', 'materia', 'titolo', 'scene', 'quiz'):
         if k not in L: errori.append(f'{f}: manca il campo "{k}"')
     if any(e.startswith(f) for e in errori): continue
+    def domanda(q, dove):
+        t = q.get('t', 'scelta')
+        if not q.get('q') or not q.get('s'): errori.append(f'{f}: {dove} senza domanda o spiegazione')
+        if t in ('scelta', 'completa'):
+            if not (0 <= q.get('ok', -1) < len(q.get('o', []))): errori.append(f'{f}: {dove} "ok" fuori range')
+            if t == 'completa' and '___' not in q.get('q', ''): errori.append(f'{f}: {dove} "completa" senza ___')
+        elif t == 'vf':
+            if not isinstance(q.get('v'), bool): errori.append(f'{f}: {dove} "vf" senza v true/false')
+        elif t == 'ordina':
+            if len(q.get('o', [])) < 3: errori.append(f'{f}: {dove} "ordina" con meno di 3 voci')
+        elif t == 'abbina':
+            c = q.get('coppie', [])
+            if len(c) < 2 or any(len(x) != 2 for x in c) or len({x[1] for x in c}) != len(c):
+                errori.append(f'{f}: {dove} "abbina": servono almeno 2 coppie con le voci di destra tutte diverse')
+        else: errori.append(f'{f}: {dove} tipo "{t}" sconosciuto')
     for n, s in enumerate(L['scene']):
-        if s.get('q') is not None:
-            if not (0 <= s.get('ok', -1) < len(s.get('o', []))): errori.append(f'{f}: scena {n} "ok" fuori range')
+        if s.get('q') is not None: domanda(s, f'scena {n}')
         elif not s.get('h') or not s.get('p'): errori.append(f'{f}: scena {n} senza titolo/testo')
-    for n, q in enumerate(L['quiz']):
-        if not (0 <= q.get('ok', -1) < len(q.get('o', []))): errori.append(f'{f}: quiz {n} "ok" fuori range')
+    for n, q in enumerate(L['quiz']): domanda(q, f'quiz {n}')
     a = L.get('audio')
     mancanti = 0
     if a:

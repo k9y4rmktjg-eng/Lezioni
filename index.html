@@ -111,6 +111,28 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .opts button.ok::before{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px #fff}
 .opts button.ko{border-color:var(--ko);background:var(--kobg);animation:shake .35s}
 .opts button:disabled{cursor:default}
+/* tipi di domanda: vero/falso, completa, ordina, abbina */
+.opts.vf{grid-template-columns:1fr 1fr}
+.opts.vf button{text-align:center;padding-left:18px;font-size:22px}.opts.vf button::before{display:none}
+.buco{display:inline-block;min-width:4.5em;border-bottom:3px dashed var(--m);text-align:center;font-weight:700;color:var(--soft)}
+.buco.pieno{border-bottom-style:solid;color:var(--ok);background:var(--okbg);border-radius:6px 6px 0 0;padding:0 6px}
+.ordina .seq,.ordina .pool{display:grid;gap:10px}
+.ordina .slot{min-height:56px;border:2px dashed #c3d0e2;border-radius:12px;display:flex;align-items:center;padding-left:14px;background:#f7faff}
+.ordina b,.abbina b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--m);color:#fff;font-size:16px;margin-right:10px;flex:none}
+.ordina .slot b{background:#c3d0e2}
+.ordina .pz,.ordina .pool button,.abbina button{padding-left:14px;display:flex;align-items:center}
+.ordina .pz::before,.ordina .pool button::before,.abbina button::before{display:none}
+.ordina .pool{margin-top:2px}.ordina .note{margin:4px 0 0}
+.ctl{background:var(--pen);color:#fff;border-color:#183e9c;box-shadow:0 4px 0 #183e9c;font-family:"Baloo 2",system-ui,sans-serif;justify-content:center;text-align:center!important}
+.ctl:disabled{opacity:.35}.ctl::before{display:none}
+.abbina .col2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.abbina .col2>div{display:grid;gap:10px;align-content:start}
+.abbina button.sel{outline:4px solid var(--gold);outline-offset:2px}
+.abbina button.pr{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,#fff);box-shadow:0 3px 0 var(--pc)}
+.abbina button.pr b{background:var(--pc)}
+.abbina button:not(.pr) b{background:#c3d0e2}
+.abbina .riga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:2px solid var(--ok);background:var(--okbg);font-weight:700}
+.abbina .riga.ko{border-color:var(--ko);background:var(--kobg)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fb{margin-top:14px;font-weight:700;min-height:1.6em;font-size:19px}
 .fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
@@ -188,10 +210,53 @@ function speak(t,key){if(!voiceOn)return;stopVoice();
   a.ontimeupdate=()=>{if(au===a&&a.duration)evidenzia(a.currentTime/a.duration*t.length*1.04)};a.onended=()=>evidenzia(-1);
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
  speakTTS(t)}
-function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;u.onboundary=e=>evidenzia(e.charIndex);u.onend=()=>evidenzia(-1);speechSynthesis.speak(u)}catch(e){}}
+function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(parlato(t));u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;u.onboundary=e=>evidenzia(e.charIndex);u.onend=()=>evidenzia(-1);speechSynthesis.speak(u)}catch(e){}}
 function stopVoice(){evidenzia(-1);try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 const mescola=n=>{const a=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-function bottoni(o){return mescola(o.length).map(k=>`<button data-k="${k}">${esc(o[k])}</button>`).join('')}
+/* mescola, ma mai nell'ordine giusto (per "ordina" e "abbina") */
+const mescolaDiverso=n=>{let a;do{a=mescola(n)}while(n>1&&a.every((k,p)=>k===p));return a};
+
+/* ---------- TIPI DI DOMANDA ----------
+   scelta (predefinito): o, ok · vf: v true/false · completa: q con ___, o, ok · ordina: o nell'ordine giusto · abbina: coppie [[a,b],...] */
+const tipo=q=>q.t||'scelta';
+const COL=['#2353c9','#c8592e','#2f9a62','#7b52c7','#d39416','#c73b6c'];
+const parlato=t=>String(t).replace(/_{3,}/g,'…');
+const testoQ=q=>esc(q.q).replace(/_{3,}/,'<span class="buco">?</span>');
+function giusta(q){const t=tipo(q);return t==='vf'?(q.v?'Vero':'Falso'):t==='ordina'?q.o.join(' → '):t==='abbina'?q.coppie.map(c=>c[0]+' = '+c[1]).join(' · '):q.o[q.ok]}
+const AIUTO={ordina:'Tocca le risposte nell\'ordine giusto. Tocca una risposta in alto per toglierla.',abbina:'Tocca una voce a sinistra e poi quella che va con lei a destra.'};
+/* tenta(giusta) → true se la domanda si chiude (quiz, o risposta giusta a metà lezione) */
+function monta(q,tenta){const box=$('.opts'),t=tipo(q);
+ if(t==='ordina'){box.className='opts ordina';const n=q.o.length,ord=mescolaDiverso(n);let sel=Array(n).fill(null);
+  const draw=()=>{const pieni=sel.every(x=>x!=null);
+   box.innerHTML=`<div class="seq">${sel.map((k,p)=>k!=null?`<button class="pz" data-p="${p}"><b>${p+1}</b>${esc(q.o[k])}</button>`:`<div class="slot"><b>${p+1}</b></div>`).join('')}</div>
+    <p class="note">${AIUTO.ordina}</p><div class="pool">${ord.filter(k=>!sel.includes(k)).map(k=>`<button data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div>
+    <button class="ctl" ${pieni?'':'disabled'}>Controlla ✔</button>`;
+   box.querySelectorAll('.pool button').forEach(b=>b.onclick=()=>{sel[sel.indexOf(null)]=+b.dataset.k;draw()});
+   box.querySelectorAll('.pz').forEach(b=>b.onclick=()=>{sel[+b.dataset.p]=null;draw()});
+   box.querySelector('.ctl').onclick=()=>{const good=sel.every((k,p)=>k===p);
+    if(tenta(good)){box.innerHTML=`${good?'':'<p class="note" style="margin:0">Ecco l\'ordine giusto (✘ = quelle che erano al posto sbagliato):</p>'}<div class="seq">${q.o.map((x,p)=>`<button disabled class="pz ok"><b>${p+1}</b>${sel[p]===p?'':'✘&nbsp;'}${esc(x)}</button>`).join('')}</div>`;return}
+    box.querySelectorAll('.pz').forEach(b=>{const p=+b.dataset.p;b.classList.add(sel[p]===p?'ok':'ko')});box.querySelectorAll('button').forEach(b=>b.disabled=true);
+    setTimeout(()=>{sel=sel.map((k,p)=>k===p?k:null);draw()},1400)}};
+  draw();return}
+ if(t==='abbina'){box.className='opts abbina';const C=q.coppie,n=C.length,dx=mescolaDiverso(n);let sx=null,pair=Array(n).fill(null);
+  const draw=()=>{const di=j=>pair.indexOf(j);
+   box.innerHTML=`<p class="note" style="margin:0">${AIUTO.abbina}</p><div class="col2"><div>${C.map((c,i)=>`<button data-l="${i}" class="${pair[i]!=null?'pr':''} ${sx===i?'sel':''}" style="--pc:${COL[i%COL.length]}"><b>${pair[i]!=null?i+1:''}</b>${esc(c[0])}</button>`).join('')}</div>
+    <div>${dx.map(j=>{const i=di(j);return `<button data-r="${j}" class="${i>=0?'pr':''}" style="--pc:${COL[(i<0?0:i)%COL.length]}"><b>${i>=0?i+1:''}</b>${esc(C[j][1])}</button>`}).join('')}</div></div>
+    <button class="ctl" ${pair.every(x=>x!=null)?'':'disabled'}>Controlla ✔</button>`;
+   box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;if(pair[i]!=null){pair[i]=null;sx=i}else sx=sx===i?null:i;draw()});
+   box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const j=+b.dataset.r,i=di(j);if(sx==null){if(i>=0)pair[i]=null;draw();return}if(i>=0)pair[i]=null;pair[sx]=j;sx=null;draw()});
+   box.querySelector('.ctl').onclick=()=>{const good=pair.every((j,i)=>j===i);
+    if(tenta(good)){box.innerHTML=(good?'':'<p class="note" style="margin:0">Ecco le coppie giuste (✘ = quelle che avevi sbagliato):</p>')+C.map((c,i)=>`<div class="riga">${pair[i]===i?'✔':'✘'} ${esc(c[0])} = ${esc(c[1])}</div>`).join('');return}
+    box.querySelectorAll('[data-l]').forEach(b=>{const i=+b.dataset.l;b.classList.add(pair[i]===i?'ok':'ko')});box.querySelectorAll('button').forEach(b=>b.disabled=true);
+    setTimeout(()=>{pair=pair.map((j,i)=>j===i?j:null);draw()},1400)}};
+  draw();return}
+ /* scelta, completa, vero/falso */
+ const vf=t==='vf',o=vf?['✔ Vero','✘ Falso']:q.o,ok=vf?(q.v?0:1):q.ok,ord=vf?[0,1]:mescola(o.length);
+ box.className='opts'+(vf?' vf':'');box.innerHTML=ord.map(k=>`<button data-k="${k}">${esc(o[k])}</button>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const good=+b.dataset.k===ok;
+  if(tenta(good)){box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===ok)x.classList.add('ok')});if(!good)b.classList.add('ko');
+   const bu=$('.buco');if(bu){bu.textContent=o[ok];bu.classList.add('pieno')}}
+  else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko')}})}
 /* audio utili subito dopo quello corrente */
 function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.push('s'+i+'ok','s'+i+'no');if(i+1<L.scene.length){k.push('s'+(i+1));if(L.scene[i+1].q)k.push('s'+(i+1)+'ok','s'+(i+1)+'no')}else k.push('q0');prefetch(k)}
  else if(phase==='quiz'){const n=qlist[qi],k=['q'+n+'g','q'+n+'s'];if(qi+1<qlist.length)k.push('q'+qlist[qi+1]);prefetch(k)}}
@@ -256,18 +321,18 @@ function dots(){$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase
 
 function render(){dots();const st=$('#stage');st.classList.remove('va','torna');void st.offsetWidth;st.classList.add(dir);dir='va';
  if(phase==='scene'){const s=L.scene[i];solved=!s.q;
-  st.innerHTML=`<div class="foto">${svg(s.pic)}</div><div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${bottoni(s.o)}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
+  st.innerHTML=`<div class="foto">${svg(s.pic)}</div><div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${testoQ(s)}</p><div class="opts"></div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>← Indietro</button><button class="main" id="next" ${solved?'':'disabled'}>${i===L.scene.length-1?'Vai al quiz ⭐':'Avanti →'}</button></div></div>`;
-  if(s.q)st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>check(b,s));
+  if(s.q)monta(s,good=>check(good,s));
   speak(s.q?s.q:s.h+'. '+s.p,'s'+i);
  }else if(phase==='quiz'){const n=qlist[qi],q=L.quiz[n];
-  st.innerHTML=`<div class="foto">${svg(L.scene[Math.min(n,L.scene.length-1)].pic)}</div><div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${esc(q.q)}</p><div class="opts">${bottoni(q.o)}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
-  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q,n));speak(q.q,'q'+n);
+  st.innerHTML=`<div class="foto">${svg(L.scene[Math.min(n,L.scene.length-1)].pic)}</div><div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${testoQ(q)}</p><div class="opts"></div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
+  monta(q,good=>quizAns(good,q,n));speak(q.q,'q'+n);
  }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=nStelle(ok,n);
   const frase1=(ok===0?'Nessuna risposta giusta':ok===1?'Una risposta giusta':ok+' risposte giuste')+' su '+n,frase2=stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!';
   if(!ripasso&&IO){const kb='best_'+IO,best=store.get(kb)||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set(kb,best)}}
   st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${frase1}</h3><p style="margin:0 auto">${frase2}</p>
-  ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
+  ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(giusta(q))}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
   <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
   speak(frase1+'. '+frase2,n<=10?'comuni/r'+ok+'_'+n:null);if(stars===3)festa();
  }
@@ -279,13 +344,12 @@ function bind(){const p=$('#prev'),n=$('#next'),a=$('#again'),r=$('#ripassa');
  if(a)a.onclick=()=>start(L);
  if(n)n.onclick=()=>{if(phase==='scene'){if(i<L.scene.length-1)i++;else{phase='quiz';qi=0}}else if(phase==='quiz'){if(qi<qlist.length-1)qi++;else phase='res'}else return home();render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}}
 
-function check(b,s){const k=+b.dataset.k,fb=$('#fb');
- if(k===s.ok){b.classList.add('ok');fb.className='fb ok';fb.textContent='✔ '+s.s;$('#next').disabled=false;$('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);speak(s.s,'s'+i+'ok')}
- else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko');fb.className='fb ko';fb.textContent='Non proprio. '+s.hint;speak('Non proprio. '+s.hint,'s'+i+'no')}}
+function check(good,s){const fb=$('#fb');
+ if(good){fb.className='fb ok';fb.textContent='✔ '+s.s;$('#next').disabled=false;speak(s.s,'s'+i+'ok');return true}
+ fb.className='fb ko';fb.textContent='Non proprio. '+(s.hint||'Riprova.');speak('Non proprio. '+(s.hint||'Riprova.'),'s'+i+'no');return false}
 
-function quizAns(b,q,n){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[n]=good;
- $('.opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ok)x.classList.add('ok')});
- if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+n+(good?'g':'s'))}
+function quizAns(good,q,n){const fb=$('#fb');answers[n]=good;
+ fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+n+(good?'g':'s'));return true}
 
 /* festa con coriandoli per 3 stelle */
 function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;

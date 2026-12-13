@@ -17,6 +17,7 @@ SEC_PER_CARATTERE = 0.75            # stima del tempo di calcolo, solo per bilan
 
 
 def testi(L):
+    """Testi letti. I "___" delle domande da completare diventano una pausa (…)."""
     T = {}
     for i, s in enumerate(L['scene']):
         if s.get('q'):
@@ -25,7 +26,7 @@ def testi(L):
             T[f's{i}'] = s['h'] + ('' if s['h'].rstrip()[-1:] in '.?!:…' else '.') + ' ' + s['p']
     for j, q in enumerate(L['quiz']):
         T[f'q{j}'] = q['q']; T[f'q{j}g'] = 'Giusto! ' + q['s']; T[f'q{j}s'] = q['s']
-    return T
+    return {k: re.sub(r'_{3,}', '…', v) for k, v in T.items()}
 
 
 def impronta(testo, liv):

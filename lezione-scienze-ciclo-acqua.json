@@ -98,6 +98,34 @@
    ],
    "ok": 1,
    "s": "Torna nei fiumi, nei laghi e nel mare, e il ciclo ricomincia."
+  },
+  {
+   "t": "ordina",
+   "q": "Metti in ordine le fasi del ciclo dell'acqua.",
+   "o": [
+    "Evaporazione",
+    "Condensazione",
+    "Precipitazione",
+    "Raccolta"
+   ],
+   "s": "Prima l'acqua evapora, poi forma le nuvole, poi cade come pioggia e infine si raccoglie nei fiumi, nei laghi e nel mare."
+  },
+  {
+   "t": "vf",
+   "q": "Le nuvole sono fatte di fumo.",
+   "v": false,
+   "s": "Falso: le nuvole sono fatte di tante goccioline d'acqua."
+  },
+  {
+   "t": "completa",
+   "q": "Quando il vapore si raffredda e forma le nuvole, si chiama ___.",
+   "o": [
+    "condensazione",
+    "evaporazione",
+    "raccolta"
+   ],
+   "ok": 0,
+   "s": "Si chiama condensazione: il vapore freddo torna goccioline."
   }
  ]
 }

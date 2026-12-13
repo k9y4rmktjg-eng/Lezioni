@@ -113,6 +113,46 @@
    ],
    "ok": 1,
    "s": "Caddero gli imperi tedesco, austro-ungarico, russo e ottomano."
+  },
+  {
+   "t": "abbina",
+   "q": "Abbina ogni data al suo evento.",
+   "coppie": [
+    [
+     "28 giugno 1914",
+     "Attentato di Sarajevo"
+    ],
+    [
+     "24 maggio 1915",
+     "L'Italia entra in guerra"
+    ],
+    [
+     "11 novembre 1918",
+     "La Germania firma l'armistizio"
+    ],
+    [
+     "1919",
+     "Trattato di Versailles"
+    ]
+   ],
+   "s": "Sarajevo nel 1914, l'Italia in guerra nel 1915, l'armistizio tedesco nel 1918 e il Trattato di Versailles nel 1919."
+  },
+  {
+   "t": "ordina",
+   "q": "Metti in ordine questi fatti dell'Italia in guerra.",
+   "o": [
+    "L'Italia resta neutrale",
+    "Patto di Londra",
+    "Sconfitta di Caporetto",
+    "Vittoria di Vittorio Veneto"
+   ],
+   "s": "Prima la neutralità nel 1914, poi il Patto di Londra nel 1915, la sconfitta di Caporetto nel 1917 e la vittoria di Vittorio Veneto nel 1918."
+  },
+  {
+   "t": "vf",
+   "q": "All'inizio della guerra l'Italia faceva parte della Triplice Alleanza.",
+   "v": true,
+   "s": "Vero: era nella Triplice Alleanza, ma nel 1914 restò neutrale e poi passò con l'Intesa."
   }
  ]
 }
