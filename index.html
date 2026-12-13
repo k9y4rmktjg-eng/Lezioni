@@ -36,9 +36,6 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 #home h1{font-size:clamp(40px,6vw,64px);color:var(--ink);letter-spacing:-.5px}
 #home .sub{color:var(--soft);margin:4px 0 26px;max-width:52ch}
 .filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-#fChi{gap:0;margin-bottom:0;padding-left:14px}
-#fChi button{border-radius:14px 14px 0 0;border-bottom:0;box-shadow:none;margin-right:-2px;background:#eef3f9;color:var(--soft);min-height:50px;padding:8px 20px;font-family:"Baloo 2",system-ui,sans-serif;font-size:19px}
-#fChi button.on{background:var(--paper);color:var(--ink);position:relative;z-index:1;padding-bottom:12px;margin-bottom:-2px}
 .scaffale{background:var(--paper);border:2px solid #c3d0e2;border-radius:20px;padding:20px clamp(14px,2.5vw,26px) 26px}
 .filtri.mat button{min-height:40px;font-size:15px;border-radius:99px;box-shadow:none;padding:4px 16px}
 .filtri.mat button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -64,6 +61,22 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .es{position:absolute;top:-10px;right:14px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;transform:rotate(4deg)}
 .how{margin-top:26px;font-size:15px;color:var(--soft);max-width:70ch}
 .how b{color:var(--ink)}
+
+/* ---------- CHI SEI ---------- */
+#chi{display:none}
+#chi h1{font-size:clamp(40px,6vw,64px);letter-spacing:-.5px}
+.profili{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-top:22px}
+.profilo{position:relative}
+.profilo .scegli{width:100%;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;
+ background:var(--pc);border-color:#0002;color:#fff;box-shadow:0 6px 0 #0003;font-family:"Baloo 2",system-ui,sans-serif}
+.profilo .scegli .av{font-size:84px;line-height:1}
+.profilo .scegli .nm{font-size:34px;font-weight:800;line-height:1.1}
+.profilo .scegli .cl{font-size:17px;opacity:.9;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.profilo .rin{position:absolute;top:10px;right:10px;min-height:44px;padding:4px 12px;font-size:15px;background:#ffffffe6;box-shadow:none;border-color:transparent}
+.ciao{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.ciao .io{font-family:"Baloo 2",system-ui,sans-serif;font-size:22px;font-weight:800;background:var(--paper);border:2px solid #c3d0e2;border-radius:99px;padding:6px 18px}
+.ciao button{min-height:44px;font-size:15px;box-shadow:none;padding:6px 14px}
+.altri{margin-top:18px;font-size:15px;min-height:44px;box-shadow:none}
 
 /* ---------- LEZIONE ---------- */
 #player{display:none}
@@ -122,13 +135,20 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 </head>
 <body>
 
+<section id="chi" class="wrap">
+  <h1>Chi sei?</h1>
+  <p class="sub" style="color:var(--soft)">Tocca il tuo quaderno: ognuno ha le sue lezioni e le sue stelle.</p>
+  <div class="profili" id="profili"></div>
+</section>
+
 <section id="home" class="wrap">
+  <div class="ciao"><span class="io" id="io"></span><button id="cambia">↔ Cambia</button></div>
   <h1>Le mie lezioni</h1>
   <p class="sub">Scegli un quaderno. Ascolti la lezione scheda per scheda, rispondi a qualche domanda e alla fine c'è il quiz con le stelle.</p>
-  <div class="filtri" id="fChi" role="group" aria-label="Chi studia"></div>
   <div class="scaffale">
   <div class="filtri mat" id="fMat" role="group" aria-label="Materia"></div>
   <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
+  <button class="altri" id="altri"></button>
   </div>
   <p class="note" id="offline" aria-live="polite"></p>
   <p class="how"><b>Nuove lezioni:</b> fotografa le pagine del libro e mandale a Claude in chat. La lezione compare qui in cima con la voce già registrata; le altre restano.</p>
@@ -187,21 +207,34 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{u
 
 /* ---------- HOME ---------- */
 async function caricaElenco(){const box=$('#profList');
- try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;const E=await r.json();ELENCO=E.lezioni||[];COMUNI=E.comuni==null?null:E.comuni;home();offlineSync()}
+ try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;const E=await r.json();ELENCO=E.lezioni||[];COMUNI=E.comuni==null?null:E.comuni;migra();home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
 const MAT={scienze:'#2f9a62',storia:'#c8592e',geografia:'#2c78c9',italiano:'#7b52c7',matematica:'#d39416',inglese:'#c73b6c',grammatica:'#7b52c7',arte:'#d0457a',musica:'#3a8f8f',tecnologia:'#50709a'};
 const colore=m=>MAT[String(m).toLowerCase().split(/\s/)[0]]||'#5b6b88';
 const nStelle=(ok,n)=>ok===n?3:ok>=n*0.6?2:ok>0?1:0;
 const stelle=(ok,n)=>{const k=nStelle(ok,n);return '★'.repeat(k)+'☆'.repeat(3-k)};
-const CHI=[['tutti','Tutti'],['el','👦 Elementari'],['me','🧑 Medie']];
-function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
- const best=store.get('best')||{};let chi=store.get('chi')||'tutti',mat=store.get('mat')||'tutte';
- const perChi=ELENCO.filter(l=>chi==='tutti'||l.liv===chi);
+/* ---------- PROFILI: uno per ragazzo, con stelle separate ---------- */
+const PROF={el:{av:'👦',cl:'3ª elementare',nm:'Elementari',c:'#2f9a62'},me:{av:'🧑',cl:'3ª media',nm:'Medie',c:'#2353c9'}};
+let IO=null,ALTRI=false;
+try{IO=sessionStorage.getItem('io')}catch(e){}
+const nome=k=>(store.get('nomi')||{})[k]||PROF[k].nm;
+/* record vecchi (prima dei profili): ognuno va al profilo del livello della lezione */
+function migra(){const old=store.get('best');if(!old||store.get('best_el')||store.get('best_me'))return;const b={el:{},me:{}};
+ Object.keys(old).forEach(id=>{const l=ELENCO.find(x=>x.id===id);if(l&&b[l.liv])b[l.liv][id]=old[id]});store.set('best_el',b.el);store.set('best_me',b.me)}
+function chiSei(){stopVoice();$('#home').style.display='none';$('#player').style.display='none';$('#chi').style.display='block';
+ $('#profili').innerHTML=Object.keys(PROF).map(k=>{const P=PROF[k],n=ELENCO.filter(l=>l.liv===k).length;
+  return `<div class="profilo" style="--pc:${P.c}"><button class="scegli" data-p="${k}"><span class="av">${P.av}</span><span class="nm">${esc(nome(k))}</span><span class="cl">${P.cl} · ${n} ${n===1?'lezione':'lezioni'}</span></button><button class="rin" data-r="${k}" aria-label="Cambia nome">✏️ Nome</button></div>`}).join('');
+ $('#profili').querySelectorAll('.scegli').forEach(b=>b.onclick=()=>{IO=b.dataset.p;ALTRI=false;try{sessionStorage.setItem('io',IO)}catch(e){}home()});
+ $('#profili').querySelectorAll('.rin').forEach(b=>b.onclick=()=>{const k=b.dataset.r,v=prompt('Come ti chiami?',nome(k));if(v==null)return;const nm=store.get('nomi')||{};nm[k]=v.trim().slice(0,20);store.set('nomi',nm);chiSei()})}
+function home(){if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#home').style.display='block';
+ const best=store.get('best_'+IO)||{};let mat=store.get('mat_'+IO)||'tutte';
+ $('#io').textContent=PROF[IO].av+' '+nome(IO);
+ const altro=IO==='el'?'me':'el',nAltro=ELENCO.filter(l=>l.liv===altro).length;
+ $('#altri').style.display=nAltro?'':'none';$('#altri').textContent=ALTRI?'Mostra solo le lezioni di '+PROF[IO].cl:'👀 Mostra anche le lezioni di '+PROF[altro].cl+' ('+nAltro+')';
+ const perChi=ELENCO.filter(l=>ALTRI||l.liv===IO);
  const materie=[...new Set(perChi.map(l=>l.materia))].sort();if(mat!=='tutte'&&!materie.includes(mat))mat='tutte';
- $('#fChi').innerHTML=CHI.map(([k,t])=>`<button data-c="${k}" class="${k===chi?'on':''}" aria-pressed="${k===chi}">${t}</button>`).join('');
- $('#fMat').innerHTML=materie.length>1?['tutte',...materie].map(m=>`<button data-m="${esc(m)}" class="${m===mat?'on':''}" aria-pressed="${m===mat}">${m==='tutte'?'Tutte le materie':esc(m)}</button>`).join(''):'';
- $('#fChi').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('chi',x.dataset.c);home()});
- $('#fMat').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('mat',x.dataset.m);home()});
+  $('#fMat').innerHTML=materie.length>1?['tutte',...materie].map(m=>`<button data-m="${esc(m)}" class="${m===mat?'on':''}" aria-pressed="${m===mat}">${m==='tutte'?'Tutte le materie':esc(m)}</button>`).join(''):'';
+ $('#fMat').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('mat_'+IO,x.dataset.m);home()});
  const vis=perChi.filter(l=>mat==='tutte'||l.materia===mat);
  $('#profList').innerHTML=vis.length?vis.map(l=>{const r=best[l.id],st=r==null?'':stelle(r,l.nq);
   return `<button class="pcard" style="--m:${colore(l.materia)}" data-f="${esc(l.file)}">${l.esempio?'<span class="es">esempio</span>':''}<span class="foto">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}</span><span class="etichetta"><h2>${esc(l.titolo)}</h2><span class="chi">${esc(l.materia)}, ${esc(l.classe)}</span><span class="det">${l.ns} schede e quiz di ${l.nq} domande</span></span><span class="go"><span>${r!=null?'Rifai':'Inizia'}</span><span class="st" aria-label="${r!=null?'record '+r+' su '+l.nq:''}">${st}</span></span></button>`}).join(''):'<p class="note vuoto">Qui non ci sono ancora lezioni. Manda a Claude le foto del libro per crearne una.</p>';
@@ -232,7 +265,7 @@ function render(){dots();const st=$('#stage');st.classList.remove('va','torna');
   st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q,n));speak(q.q,'q'+n);
  }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=nStelle(ok,n);
   const frase1=(ok===0?'Nessuna risposta giusta':ok===1?'Una risposta giusta':ok+' risposte giuste')+' su '+n,frase2=stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!';
-  if(!ripasso){const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}}
+  if(!ripasso&&IO){const kb='best_'+IO,best=store.get(kb)||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set(kb,best)}}
   st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${frase1}</h3><p style="margin:0 auto">${frase2}</p>
   ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
   <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
@@ -263,6 +296,8 @@ function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retur
   if(t-t0<3500)requestAnimationFrame(f);else c.remove()})(t0)}
 
 $('#back').onclick=home;
+$('#cambia').onclick=()=>{IO=null;try{sessionStorage.removeItem('io')}catch(e){}chiSei()};
+$('#altri').onclick=()=>{ALTRI=!ALTRI;home()};
 $('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qlist[qi]].q,'q'+qlist[qi])}};
 caricaElenco();
 }
