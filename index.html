@@ -11,9 +11,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lezioni">
 <meta name="theme-color" content="#dbe5f1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="caratteri/atkinson-hyperlegible-latin-400-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="caratteri/baloo-2-latin-800-normal.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
+/* caratteri salvati nell'app (cartella caratteri/, licenza OFL): funzionano anche senza internet */
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(caratteri/baloo-2-latin-600-normal.woff2?v=1) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(caratteri/baloo-2-latin-700-normal.woff2?v=1) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(caratteri/baloo-2-latin-800-normal.woff2?v=1) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(caratteri/atkinson-hyperlegible-latin-400-normal.woff2?v=1) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:italic;font-display:swap;src:url(caratteri/atkinson-hyperlegible-latin-400-italic.woff2?v=1) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(caratteri/atkinson-hyperlegible-latin-700-normal.woff2?v=1) format("woff2")}
 /* IDEA: la scrivania di scuola. Ogni lezione è un quaderno con la copertina del colore della materia;
    aperta, diventa una pagina a righe con il disegno attaccato con lo scotch.
    COLORI: scrivania azzurro-grigio, carta bianca, righe azzurre, margine rosso; un colore per materia.
@@ -96,6 +103,20 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .copia{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .copia button,.copia label{min-height:44px;font-size:15px;box-shadow:none}
 .copia label{display:inline-flex;align-items:center;cursor:pointer;border:2px solid #c3d0e2;border-radius:12px;padding:8px 16px;font-weight:700;background:var(--paper)}
+
+/* ---------- CODICE GENITORI ---------- */
+#pin{display:none}
+.pinbox{max-width:360px;margin:10px auto 0;text-align:center}
+.pinbox h1{font-size:clamp(34px,5vw,46px)}
+.pallini{display:flex;justify-content:center;gap:16px;margin:18px 0 6px}
+.pallini i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);display:block}
+.pallini i.on{background:var(--ink)}
+.pallini.ko{animation:shake .35s}
+.tasti{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tasti button{min-height:72px;font:800 30px "Baloo 2",system-ui,sans-serif;border-radius:18px}
+.tasti .nulla{visibility:hidden}
+.pinmsg{min-height:1.6em;font-weight:700;color:var(--soft)}
+.pinmsg.ko{color:var(--ko)}
 
 /* ---------- PAGINA GENITORI ---------- */
 #gen{display:none}
@@ -212,6 +233,17 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
   <div class="profili" id="profili"></div>
   <div class="avviso" id="installa" hidden><b>📲 Per non perdere stelle e progressi</b> aggiungi l'app alla schermata Home: tocca <b>Condividi</b> (il quadrato con la freccia) e poi <b>«Aggiungi alla schermata Home»</b>. Poi apri sempre l'app dall'icona. In Safari i dati di un sito non usato per 7 giorni possono essere cancellati.</div>
   <button class="pgen" id="vaiGen">📊 Per i genitori: come stanno andando</button>
+</section>
+
+<section id="pin" class="wrap">
+  <div class="ciao"><button id="pinBack">‹ Indietro</button></div>
+  <div class="pinbox">
+    <h1 id="pinTit">Codice genitori</h1>
+    <p class="pinmsg" id="pinMsg"></p>
+    <div class="pallini" id="pallini"><i></i><i></i><i></i><i></i></div>
+    <div class="tasti" id="tasti"></div>
+    <button class="pgen" id="pinScordato">Codice dimenticato?</button>
+  </div>
 </section>
 
 <section id="gen" class="wrap">
@@ -367,7 +399,22 @@ const nome=k=>(store.get('nomi')||{})[k]||PROF[k].nm;
 /* record vecchi (prima dei profili): ognuno va al profilo del livello della lezione */
 function migra(){const old=store.get('best');if(!old||store.get('best_el')||store.get('best_me'))return;const b={el:{},me:{}};
  Object.keys(old).forEach(id=>{const l=ELENCO.find(x=>x.id===id);if(l&&b[l.liv])b[l.liv][id]=old[id]});store.set('best_el',b.el);store.set('best_me',b.me)}
-async function genitori(){stopVoice();['chi','home','player'].forEach(x=>$('#'+x).style.display='none');$('#gen').style.display='block';window.scrollTo(0,0);
+/* ---------- CODICE GENITORI: 4 cifre, chiesto per entrare nella pagina genitori.
+   Protegge da tocchi per sbaglio dei ragazzi, non è una vera sicurezza (resta salvato su questo iPad). ---------- */
+const hashPin=t=>{let h=5381;for(const c of 'lezioni:'+t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+let pinOk=false,pinBuf='',pinNuovo=null;
+function chiediPin(){if(pinOk)return genitori();stopVoice();['chi','home','player','gen'].forEach(x=>$('#'+x).style.display='none');$('#pin').style.display='block';
+ const esiste=!!store.get('pin');pinBuf='';pinNuovo=null;
+ $('#pinTit').textContent=esiste?'Codice genitori':'Scegli un codice';
+ $('#pinMsg').className='pinmsg';$('#pinMsg').textContent=esiste?'Inserisci le 4 cifre':'4 cifre da ricordare: servirà per entrare in questa pagina';
+ $('#pinScordato').hidden=!esiste;pallini()}
+function pallini(){$('#pallini').querySelectorAll('i').forEach((x,k)=>x.classList.toggle('on',k<pinBuf.length))}
+function tastoPin(d){if(d==='⌫'){pinBuf=pinBuf.slice(0,-1);pallini();return}if(pinBuf.length>=4)return;pinBuf+=d;pallini();if(pinBuf.length<4)return;
+ setTimeout(()=>{const salvato=store.get('pin'),msg=$('#pinMsg'),errore=t=>{msg.className='pinmsg ko';msg.textContent=t;const p=$('#pallini');p.classList.remove('ko');void p.offsetWidth;p.classList.add('ko');pinBuf='';pallini()};
+  if(salvato){if(hashPin(pinBuf)===salvato){pinOk=true;genitori()}else errore('Codice sbagliato, riprova');return}
+  if(pinNuovo==null){pinNuovo=pinBuf;pinBuf='';pallini();msg.className='pinmsg';msg.textContent='Riscrivilo per conferma';return}
+  if(pinNuovo===pinBuf){store.set('pin',hashPin(pinBuf));pinOk=true;genitori()}else{pinNuovo=null;errore('I due codici non sono uguali: ricomincia')}},150)}
+async function genitori(){stopVoice();['chi','home','player','pin'].forEach(x=>$('#'+x).style.display='none');$('#gen').style.display='block';window.scrollTo(0,0);
  const box=$('#genBox');box.innerHTML='<p class="note">Preparo i dati…</p>';
  const lez=async meta=>{if(!CACHE[meta.file]){const r=await fetch(meta.file+'?v='+meta.v);CACHE[meta.file]=await r.json()}return CACHE[meta.file]};
  const giorno=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'–';
@@ -387,7 +434,7 @@ async function genitori(){stopVoice();['chi','home','player'].forEach(x=>$('#'+x
    <button class="azzera" data-z="${k}">Azzera i dati di ${esc(nome(k))}</button></div>`}
  box.innerHTML=out;
  box.querySelectorAll('.azzera').forEach(b=>b.onclick=()=>{const k=b.dataset.z;if(!confirm('Cancellare stelle e risultati di '+nome(k)+' su questo iPad?'))return;['best_','quando_','storia_','err_','mat_'].forEach(x=>{try{localStorage.removeItem(x+k)}catch(e){}});genitori()})}
-function chiSei(){stopVoice();$('#gen').style.display='none';$('#home').style.display='none';$('#player').style.display='none';$('#chi').style.display='block';
+function chiSei(){stopVoice();pinOk=false;$('#gen').style.display='none';$('#pin').style.display='none';$('#home').style.display='none';$('#player').style.display='none';$('#chi').style.display='block';
  $('#profili').innerHTML=Object.keys(PROF).map(k=>{const P=PROF[k],n=ELENCO.filter(l=>l.liv===k).length;
   return `<div class="profilo" style="--pc:${P.c}"><button class="scegli" data-p="${k}"><span class="av">${P.av}</span><span class="nm">${esc(nome(k))}</span><span class="cl">${P.cl} · ${n} ${n===1?'lezione':'lezioni'}</span></button><button class="rin" data-r="${k}" aria-label="Cambia nome">✏️ Nome</button></div>`}).join('');
  $('#profili').querySelectorAll('.scegli').forEach(b=>b.onclick=()=>{IO=b.dataset.p;ALTRI=false;try{sessionStorage.setItem('io',IO)}catch(e){}home()});
@@ -399,7 +446,7 @@ function daRipassare(best){const quando=store.get('quando_'+IO)||{},ora=Date.now
   if(st<3)return{l,peso:st*1000-(gg||0),perche:`<span class="st">${stelle(r.ok,r.n)}</span> rifalla per arrivare a 3 stelle`};
   if(gg!=null&&gg>=GIORNI_RIPASSO)return{l,peso:3000-gg,perche:`<span class="st">★★★</span> fatta ${gg} giorni fa: un ripasso veloce?`};
   return null}).filter(Boolean).sort((a,b)=>a.peso-b.peso).slice(0,4)}
-function home(){const gb=$('#glbox');if(gb)gb.remove();if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#gen').style.display='none';$('#home').style.display='block';
+function home(){const gb=$('#glbox');if(gb)gb.remove();if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#gen').style.display='none';$('#pin').style.display='none';$('#home').style.display='block';
  const best=store.get('best_'+IO)||{};let mat=store.get('mat_'+IO)||'tutte';
  $('#io').textContent=PROF[IO].av+' '+nome(IO);
  const altro=IO==='el'?'me':'el',nAltro=ELENCO.filter(l=>l.liv===altro).length;
@@ -486,7 +533,11 @@ const PAUSA=20*60e3;let ultimoTocco=Date.now();
 addEventListener('pointerdown',()=>{ultimoTocco=Date.now()},true);
 function controllaPausa(){if(IO&&Date.now()-ultimoTocco>PAUSA){IO=null;try{sessionStorage.removeItem('io')}catch(e){}stopVoice();ultimoTocco=Date.now();if(ELENCO.length)chiSei()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)controllaPausa()});setInterval(controllaPausa,60e3);
-$('#vaiGen').onclick=genitori;
+$('#vaiGen').onclick=chiediPin;
+$('#tasti').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(d=>d?`<button data-d="${d}" aria-label="${d==='⌫'?'Cancella':d}">${d}</button>`:'<button class="nulla" tabindex="-1" aria-hidden="true"></button>').join('');
+$('#tasti').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>tastoPin(b.dataset.d));
+$('#pinBack').onclick=()=>chiSei();
+$('#pinScordato').onclick=()=>{const v=prompt('Per cancellare il codice e sceglierne uno nuovo scrivi: NUOVO CODICE');if(v&&v.trim().toUpperCase()==='NUOVO CODICE'){try{localStorage.removeItem('pin')}catch(e){}chiediPin()}};
 const installata=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 try{$('#installa').hidden=installata();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const CHIAVI=/^(best_|quando_|storia_|err_|mat_|nomi$)/;
@@ -500,7 +551,7 @@ $('#caricaDati').onchange=async e=>{const f=e.target.files[0];e.target.value='';
   if(!confirm('Sostituire i progressi di questo iPad con quelli del file del '+new Date(d.salvato).toLocaleDateString('it-IT')+'?'))return;
   Object.keys(localStorage).filter(c=>CHIAVI.test(c)).forEach(c=>localStorage.removeItem(c));
   Object.entries(d.dati).forEach(([c,v])=>{if(CHIAVI.test(c))localStorage.setItem(c,v)});$('#copiaMsg').textContent='✅ Progressi ripristinati.';genitori()}
- catch(err){$('#copiaMsg').textContent='⚠️ Questo file non è una copia delle Lezioni.'}};$('#genBack').onclick=chiSei;
+ catch(err){$('#copiaMsg').textContent='⚠️ Questo file non è una copia delle Lezioni.'}};$('#genBack').onclick=()=>{pinOk=false;chiSei()};
 $('#cambia').onclick=()=>{IO=null;try{sessionStorage.removeItem('io')}catch(e){}chiSei()};
 $('#altri').onclick=()=>{ALTRI=!ALTRI;home()};
 $('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qlist[qi]].q,'q'+qlist[qi])}};

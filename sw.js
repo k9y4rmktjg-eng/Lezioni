@@ -3,7 +3,10 @@
    - lezioni e audio hanno l'indirizzo con la versione (?v=...): una volta salvati si usano dalla copia;
    - quando la pagina lo chiede ("sync") scarica tutte le lezioni e i loro audio e cancella le versioni vecchie. */
 const VER = 'lezioni-v1';   // pagina aggiornata subito anche nell'app installata (rev. 2)
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-512.png'];
+const CAR = ['baloo-2-latin-600-normal', 'baloo-2-latin-700-normal', 'baloo-2-latin-800-normal',
+  'atkinson-hyperlegible-latin-400-normal', 'atkinson-hyperlegible-latin-400-italic', 'atkinson-hyperlegible-latin-700-normal']
+  .map(f => 'caratteri/' + f + '.woff2?v=1');   // caratteri salvati nell'app: stesso aspetto anche senza internet
+const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-512.png', ...CAR];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -65,6 +68,7 @@ function chiavi(L) {
   const k = [];
   L.scene.forEach((s, n) => { if (s.q) k.push('s' + n, 's' + n + 'ok', 's' + n + 'no'); else k.push('s' + n); });
   L.quiz.forEach((q, n) => k.push('q' + n, 'q' + n + 'g', 'q' + n + 's'));
+  Object.keys(L.glossario || {}).forEach((_, n) => k.push('g' + n));   // spiegazioni delle parole difficili
   return k;
 }
 
