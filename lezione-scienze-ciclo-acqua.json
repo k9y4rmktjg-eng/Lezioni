@@ -127,5 +127,10 @@
    "ok": 0,
    "s": "Si chiama condensazione: il vapore freddo torna goccioline."
   }
- ]
+ ],
+ "glossario": {
+  "vapore": "È acqua diventata così leggera che vola nell'aria. Come il fumo bianco che esce dalla pentola quando l'acqua bolle.",
+  "invisibile": "Vuol dire che non si vede con gli occhi, anche se c'è.",
+  "grandine": "Sono palline di ghiaccio che cadono dal cielo durante un temporale."
+ }
 }

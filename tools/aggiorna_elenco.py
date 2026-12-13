@@ -36,6 +36,13 @@ for f in sorted(glob.glob('lezione-*.json')):
         if s.get('q') is not None: domanda(s, f'scena {n}')
         elif not s.get('h') or not s.get('p'): errori.append(f'{f}: scena {n} senza titolo/testo')
     for n, q in enumerate(L['quiz']): domanda(q, f'quiz {n}')
+    G = L.get('glossario', {})
+    if not isinstance(G, dict) or any(not isinstance(v, str) or not v.strip() for v in G.values()):
+        errori.append(f'{f}: "glossario" deve essere {{"parola": "spiegazione"}}')
+    else:
+        testo = ' '.join(s.get('p', '') for s in L['scene']).lower()
+        for w in G:
+            if w.lower() not in testo: print(f'Attenzione: {f}: la parola "{w}" del glossario non compare nelle schede')
     a = L.get('audio')
     mancanti = 0
     if a:
@@ -43,6 +50,7 @@ for f in sorted(glob.glob('lezione-*.json')):
         for n, s in enumerate(L['scene']):
             chiavi += [f's{n}', f's{n}ok', f's{n}no'] if s.get('q') else [f's{n}']
         for n in range(len(L['quiz'])): chiavi += [f'q{n}', f'q{n}g', f'q{n}s']
+        chiavi += [f'g{n}' for n in range(len(L.get('glossario') or {}))]
         mancanti = sum(not os.path.exists(os.path.join(a, c + '.mp3')) for c in chiavi)
         if mancanti: print(f'Attenzione: {f} ha {mancanti} audio mancanti (userà la voce del dispositivo)')
     elenco.append({

@@ -6,7 +6,7 @@
   genera N -> genera le frasi del blocco N in out/<id>/<chiave>.mp3 (+ out/fatti-N.json)
   applica  -> copia gli mp3 in audio/<id>/ e aggiorna i manifest.
 
-Le chiavi devono restare quelle usate da index.html: s{i}, s{i}ok, s{i}no, q{j}, q{j}g, q{j}s."""
+Le chiavi devono restare quelle usate da index.html: s{i}, s{i}ok, s{i}no, q{j}, q{j}g, q{j}s, g{n} (glossario)."""
 import difflib, glob, hashlib, json, math, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,8 @@ def testi(L):
             T[f's{i}'] = s['h'] + ('' if s['h'].rstrip()[-1:] in '.?!:…' else '.') + ' ' + s['p']
     for j, q in enumerate(L['quiz']):
         T[f'q{j}'] = q['q']; T[f'q{j}g'] = 'Giusto! ' + q['s']; T[f'q{j}s'] = q['s']
+    for n, (w, d) in enumerate((L.get('glossario') or {}).items()):
+        T[f'g{n}'] = w + ('' if w.rstrip()[-1:] in '.?!' else '.') + ' ' + d
     return {k: re.sub(r'_{3,}', '…', v) for k, v in T.items()}
 
 

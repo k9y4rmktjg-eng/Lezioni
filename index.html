@@ -133,6 +133,16 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .abbina button:not(.pr) b{background:#c3d0e2}
 .abbina .riga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:2px solid var(--ok);background:var(--okbg);font-weight:700}
 .abbina .riga.ko{border-color:var(--ko);background:var(--kobg)}
+/* parole difficili toccabili */
+.gl{all:unset;cursor:pointer;color:inherit;font-weight:700;border-bottom:3px dotted var(--m);border-radius:2px}
+.gl:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.gl::after{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;margin-left:3px;border-radius:50%;background:var(--m);color:#fff;font-size:12px;vertical-align:3px;line-height:1}
+#glbox{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 28px));z-index:40;
+ background:#fffbe6;border:3px solid var(--gold);border-radius:18px;padding:16px 18px 16px;box-shadow:0 10px 30px #1d2b4840;animation:su .25s ease}
+#glbox h4{margin:0 40px 4px 0;font:800 26px/1.1 "Baloo 2",system-ui,sans-serif;color:var(--ink)}
+#glbox p{margin:0;font-size:20px;line-height:1.5}
+#glbox .x{position:absolute;top:8px;right:8px;min-height:44px;width:44px;padding:0;box-shadow:none;border-color:transparent;background:transparent;font-size:22px}
+@keyframes su{from{opacity:0;transform:translate(-50%,20px)}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fb{margin-top:14px;font-weight:700;min-height:1.6em;font-size:19px}
 .fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
@@ -204,7 +214,20 @@ const aurl=k=>k.startsWith('comuni/')?'audio/'+k+'.mp3'+(COMUNI?'?v='+COMUNI:'')
 function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=aurl(k);if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
 /* evidenzia la frase letta: con gli MP3 stima la posizione dal tempo trascorso, con la voce del dispositivo usa i "confini" delle parole */
 function evidenzia(pos){document.querySelectorAll('.fr').forEach(f=>f.classList.toggle('now',pos>=+f.dataset.a&&pos<+f.dataset.b))}
-function frasi(t,base){let out='',o=base;(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).forEach(f=>{out+=`<span class="fr" data-a="${o}" data-b="${o+f.length}">${esc(f)}</span>`;o+=f.length});return out}
+function frasi(t,base){let out='',o=base;(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).forEach(f=>{out+=`<span class="fr" data-a="${o}" data-b="${o+f.length}">${esc(f)}</span>`;o+=f.length});return glossa(out)}
+/* ---------- PAROLE DIFFICILI: "glossario":{"parola":"spiegazione semplice"} nella lezione ---------- */
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function glossa(html){const G=L&&L.glossario;if(!G)return html;
+ const pezzi=html.split(/(<[^>]*>)/);   // dispari = tag, pari = testo
+ Object.keys(G).forEach((w,n)=>{const re=new RegExp('(^|[^\\p{L}])('+reEsc(esc(w))+')(?![\\p{L}])','iu');
+  for(let k=0;k<pezzi.length;k+=2){if(re.test(pezzi[k])){pezzi[k]=pezzi[k].replace(re,(m,pre,par)=>pre+'\u0000'+n+'\u0001'+par+'\u0002');break}}});
+ return pezzi.join('').replace(/\u0000(\d+)\u0001([^\u0002]*)\u0002/g,(m,n,par)=>`<button class="gl" data-g="${n}" aria-label="Cosa vuol dire ${esc(Object.keys(G)[n])}?">${par}</button>`)}
+function spiega(n){const G=L.glossario,w=Object.keys(G)[n];chiudiGl();
+ const d=document.createElement('div');d.id='glbox';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cosa vuol dire '+w);
+ d.innerHTML=`<button class="x" aria-label="Chiudi">✕</button><h4>📖 ${esc(w)}</h4><p>${esc(G[w])}</p>`;document.body.appendChild(d);
+ d.querySelector('.x').onclick=chiudiGl;const on=voiceOn;voiceOn=true;speak(w+'. '+G[w],'g'+n);voiceOn=on}
+function chiudiGl(){const d=$('#glbox');if(d){d.remove();stopVoice()}}
+document.addEventListener('click',e=>{const g=e.target.closest('.gl');if(g){e.stopPropagation();spiega(+g.dataset.g);return}if($('#glbox')&&!e.target.closest('#glbox'))chiudiGl()},true);
 function speak(t,key){if(!voiceOn)return;stopVoice();
  if(key&&L&&L.audio){try{const a=new Audio(aurl(key));au=a;a.onerror=()=>{if(au===a){au=null;speakTTS(t)}};
   a.ontimeupdate=()=>{if(au===a&&a.duration)evidenzia(a.currentTime/a.duration*t.length*1.04)};a.onended=()=>evidenzia(-1);
@@ -291,7 +314,7 @@ function chiSei(){stopVoice();$('#home').style.display='none';$('#player').style
   return `<div class="profilo" style="--pc:${P.c}"><button class="scegli" data-p="${k}"><span class="av">${P.av}</span><span class="nm">${esc(nome(k))}</span><span class="cl">${P.cl} · ${n} ${n===1?'lezione':'lezioni'}</span></button><button class="rin" data-r="${k}" aria-label="Cambia nome">✏️ Nome</button></div>`}).join('');
  $('#profili').querySelectorAll('.scegli').forEach(b=>b.onclick=()=>{IO=b.dataset.p;ALTRI=false;try{sessionStorage.setItem('io',IO)}catch(e){}home()});
  $('#profili').querySelectorAll('.rin').forEach(b=>b.onclick=()=>{const k=b.dataset.r,v=prompt('Come ti chiami?',nome(k));if(v==null)return;const nm=store.get('nomi')||{};nm[k]=v.trim().slice(0,20);store.set('nomi',nm);chiSei()})}
-function home(){if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#home').style.display='block';
+function home(){const gb=$('#glbox');if(gb)gb.remove();if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#home').style.display='block';
  const best=store.get('best_'+IO)||{};let mat=store.get('mat_'+IO)||'tutte';
  $('#io').textContent=PROF[IO].av+' '+nome(IO);
  const altro=IO==='el'?'me':'el',nAltro=ELENCO.filter(l=>l.liv===altro).length;
@@ -319,7 +342,7 @@ function start(lez){L=lez;i=0;phase='scene';qi=0;answers=[];ripasso=false;qlist=
 
 function dots(){$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase!=='scene'?'on':''} ${s.q?'q':''}"></i>`).join('')+`<i class="q ${phase==='res'?'on':''}" title="quiz" style="width:30px;border-radius:7px"></i>`}
 
-function render(){dots();const st=$('#stage');st.classList.remove('va','torna');void st.offsetWidth;st.classList.add(dir);dir='va';
+function render(){const gb=$('#glbox');if(gb)gb.remove();dots();const st=$('#stage');st.classList.remove('va','torna');void st.offsetWidth;st.classList.add(dir);dir='va';
  if(phase==='scene'){const s=L.scene[i];solved=!s.q;
   st.innerHTML=`<div class="foto">${svg(s.pic)}</div><div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${testoQ(s)}</p><div class="opts"></div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>← Indietro</button><button class="main" id="next" ${solved?'':'disabled'}>${i===L.scene.length-1?'Vai al quiz ⭐':'Avanti →'}</button></div></div>`;
