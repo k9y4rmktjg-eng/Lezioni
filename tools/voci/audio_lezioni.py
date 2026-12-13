@@ -10,8 +10,9 @@ Le chiavi devono restare quelle usate da index.html: s{i}, s{i}ok, s{i}no, q{j},
 import difflib, glob, hashlib, json, math, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VOCE = 'chatterbox-mtl-v2'          # cambiando questo valore si rigenerano tutti gli audio
+VOCE = 'chatterbox-mtl-v3-sara'          # cambiando questo valore si rigenerano tutti gli audio
 MAX_BLOCCHI = 20                    # runner in parallelo (gratis fino a 20 su repo pubblico)
+RIF = 'tools/voci/rif/sara.wav'    # voce di riferimento italiana (accento e timbro)
 SEC_PER_CARATTERE = 0.75            # stima del tempo di calcolo, solo per bilanciare i blocchi
 
 
@@ -96,7 +97,7 @@ def genera(n):
         segs, _ = asr.transcribe(tmp, language='it', beam_size=1)
         sentito = ' '.join(x.text for x in segs)
         sim = difflib.SequenceMatcher(None, parole(testo), parole(sentito)).ratio()
-        durata, attesa = wav.shape[1] / m.sr, len(testo) / 14.0
+        durata, attesa = wav.shape[1] / m.sr, len(testo) / 11.0
         if durata > attesa * 1.9 + 1.5: sim *= 0.7          # troppo lungo: suoni inventati in coda
         return sim, sentito
 
@@ -106,8 +107,8 @@ def genera(n):
         for p in spezza(normalizza(l['testo'])):
             migliore = None
             for temp in (0.8, 0.65, 0.5):
-                try: wav = m.generate(p, language_id='it', temperature=temp)
-                except TypeError: wav = m.generate(p, language_id='it')
+                try: wav = m.generate(p, language_id='it', temperature=temp, audio_prompt_path=RIF, cfg_weight=0.3)
+                except TypeError: wav = m.generate(p, language_id='it', audio_prompt_path=RIF)
                 sim, sentito = voto(wav, p)
                 if migliore is None or sim > migliore[0]: migliore = (sim, wav, sentito)
                 if sim >= 0.85: break
@@ -116,7 +117,7 @@ def genera(n):
         wav = torch.cat([x for p in pezzi for x in (p, pausa)][:-1], dim=1)
         tmp = f'/tmp/a{n}.wav'; ta.save(tmp, wav, m.sr)
         dst = f"out/{l['dir']}/{l['chiave']}.mp3"; os.makedirs(os.path.dirname(dst), exist_ok=True)
-        filtro = 'silenceremove=start_periods=1:start_threshold=-45dB' + (',atempo=0.95' if l['liv'] == 'el' else '')
+        filtro = 'silenceremove=start_periods=1:start_threshold=-45dB' + ',atempo=0.9'
         subprocess.run([FF, '-y', '-v', 'error', '-i', tmp, '-af', filtro, '-ac', '1', '-b:a', '64k', dst], check=True)
         fatti.append({'dir': l['dir'], 'chiave': l['chiave'], 'hash': l['hash'], 'voto': round(min(voti), 2)})
         print(f"[{j + 1}/{len(blocco)}] {l['dir']}/{l['chiave']} voto {min(voti):.2f} {time.time() - t0:.0f}s", flush=True)

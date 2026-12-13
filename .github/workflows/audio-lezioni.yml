@@ -4,7 +4,7 @@ name: Audio lezioni
 on:
   push:
     branches: [main]
-    paths: ['lezione-*.json', 'tools/voci/audio_lezioni.py', 'tools/voci/testo.py']
+    paths: ['lezione-*.json', 'tools/voci/audio_lezioni.py', 'tools/voci/testo.py', 'tools/voci/rif/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -46,7 +46,7 @@ jobs:
           path: |
             ~/.cache/pip
             ~/.cache/huggingface
-          key: chatterbox-mtl-v2
+          key: chatterbox-mtl-v3
       - name: Installa
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
