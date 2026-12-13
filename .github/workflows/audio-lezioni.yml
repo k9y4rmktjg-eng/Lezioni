@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         run: |
+          pip install -q num2words
           n=$(python3 tools/voci/audio_lezioni.py piano)
           echo "blocchi=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

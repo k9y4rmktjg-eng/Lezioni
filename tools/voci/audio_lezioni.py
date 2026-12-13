@@ -29,7 +29,11 @@ def testi(L):
 
 
 def impronta(testo, liv):
-    return hashlib.sha1(f'{VOCE}|{liv}|{testo}'.encode()).hexdigest()[:12]
+    from testo import accenti
+    base = f'{VOCE}|{liv}|{testo}'
+    acc = accenti(testo)
+    if acc != testo: base += '|acc|' + acc        # cambia solo per le frasi con parole corrette dal dizionario
+    return hashlib.sha1(base.encode()).hexdigest()[:12]
 
 
 def cartella(L):
@@ -73,14 +77,18 @@ def ffmpeg():
 
 
 def parole(t):
+    """Parole senza accenti grafici, per confrontare testo e trascrizione di Whisper."""
+    import unicodedata
     from testo import normalizza
-    return re.findall(r"[a-zàèéìíòóù]+", normalizza(t).lower())
+    t = unicodedata.normalize('NFD', normalizza(t).lower())
+    t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+    return re.findall(r"[a-z]+", t)
 
 
 def genera(n):
     """Per ogni pezzo: genera, fa riascoltare a Whisper e confronta col testo; fino a 3 tentativi, tiene il migliore."""
     import torch, torchaudio as ta
-    from testo import normalizza
+    from testo import normalizza, accenti
     from faster_whisper import WhisperModel
     _load = torch.load
     torch.load = lambda *a, **kw: _load(*a, **{**kw, 'map_location': torch.device('cpu')})
@@ -104,7 +112,7 @@ def genera(n):
     fatti = []
     for j, l in enumerate(blocco):
         t0 = time.time(); pezzi, voti = [], []
-        for p in spezza(normalizza(l['testo'])):
+        for p in spezza(accenti(normalizza(l['testo']))):
             migliore = None
             for temp in (0.8, 0.65, 0.5):
                 try: wav = m.generate(p, language_id='it', temperature=temp, audio_prompt_path=RIF, cfg_weight=0.3)

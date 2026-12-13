@@ -50,3 +50,20 @@ if __name__ == '__main__':
         for s in L['scene'] + L['quiz']:
             for k in ('h', 'p', 'q', 's', 'hint'):
                 if re.search(r'\d', s.get(k, '') or ''): print(f[:30], '|', s[k][:90], '\n  ->', normalizza(s[k])[:140])
+
+
+# Parole sdrucciole che la voce sbaglia (es. "cadóno"): l'accento scritto la guida.
+# Si possono aggiungere parole qui: vengono rigenerate solo le frasi che le contengono.
+ACCENTI = {w.replace('à','a').replace('è','e').replace('ì','i').replace('ò','o').replace('ù','u'): w for w in """
+càdono càddero divèntano èntrano esìstono fòndono fòrmano gèlano nàscono pèsano pòrtano sciòlgono sèparano
+tòrnano tròvano vìvono arrìvano unìscono sparìscono dòmino scèndono prèndono vèngono rimàngono mèttono
+pèrdono vìncono chiùdono rispòndono crèdono lèggono scrìvono vèdono ricèvono muòiono nàscono crèscono
+lìberano sèminano ràccolgono òccupano dìvidono decìdono sòffiano àbitano lòttano còrrono muòvono
+""".split()}
+
+def accenti(t):
+    def sost(m):
+        w = m.group(0); a = ACCENTI.get(w.lower())
+        if not a: return w
+        return a[0].upper() + a[1:] if w[0].isupper() else a
+    return re.sub(r"[A-Za-z]+", sost, t)
