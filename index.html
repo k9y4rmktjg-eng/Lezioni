@@ -10,97 +10,133 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lezioni">
-<meta name="theme-color" content="#1f56d6">
+<meta name="theme-color" content="#dbe5f1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: allegro e chiaro per bambini, ordinato per ragazzi di terza media
-   IDEA: un quaderno a quadretti che si anima pagina per pagina
-   PICTURE: grande lavagna illustrata (SVG animato) per ogni scheda
-   COLOUR and TYPE: bianco quaderno, blu penna, arancio evidenziatore; Fredoka titoli, Nunito testo
-   LAYOUT: scena grande in alto, testo e pulsanti grandi sotto; una colonna su iPad verticale */
-:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1420);--card:light-dark(#fff,#18202f);--ink:light-dark(#18212f,#e9eef7);--soft:light-dark(#5b6678,#a5b0c2);--grid:light-dark(#dfe8fb,#1d2740);--pen:light-dark(#1f56d6,#7aa2ff);--hi:#ff7a1a;--ok:light-dark(#11894a,#4cd68a);--ko:light-dark(#d23b33,#ff7d75);--line:light-dark(#e3e8f2,#2a3447)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* IDEA: la scrivania di scuola. Ogni lezione è un quaderno con la copertina del colore della materia;
+   aperta, diventa una pagina a righe con il disegno attaccato con lo scotch.
+   COLORI: scrivania azzurro-grigio, carta bianca, righe azzurre, margine rosso; un colore per materia.
+   TIPI: Baloo 2 per i titoli (tondo, da scuola), Atkinson Hyperlegible per il testo (pensato per leggere facilmente). */
+:root{color-scheme:light;--desk:#dbe5f1;--desk2:#cfdbea;--paper:#fff;--rule:#d6e4f5;--margin:#f2a0a0;--ink:#1d2b48;--soft:#5d6b85;
+ --pen:#2353c9;--ok:#1d8a4e;--okbg:#e4f6ec;--ko:#c8372f;--kobg:#fdeceb;--gold:#f5b72a;--m:#5b6b88;--tape:#f6e7a8cc}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 18px}
-button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-.wrap{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
-.note{font-size:13px;color:var(--soft)}
+body{margin:0;background:var(--desk);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle at 1px 1px,var(--desk2) 1.5px,transparent 0);background-size:22px 22px}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:2px solid #c3d0e2;background:var(--paper);padding:10px 18px;font-weight:700;
+ box-shadow:0 3px 0 #c3d0e2;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 #c3d0e2}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.note{font-size:14px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- HOME ---------- */
+#home h1{font-size:clamp(40px,6vw,64px);color:var(--ink);letter-spacing:-.5px}
+#home .sub{color:var(--soft);margin:4px 0 26px;max-width:52ch}
+.filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#fChi{gap:0;margin-bottom:0;padding-left:14px}
+#fChi button{border-radius:14px 14px 0 0;border-bottom:0;box-shadow:none;margin-right:-2px;background:#eef3f9;color:var(--soft);min-height:50px;padding:8px 20px;font-family:"Baloo 2",system-ui,sans-serif;font-size:19px}
+#fChi button.on{background:var(--paper);color:var(--ink);position:relative;z-index:1;padding-bottom:12px;margin-bottom:-2px}
+.scaffale{background:var(--paper);border:2px solid #c3d0e2;border-radius:20px;padding:20px clamp(14px,2.5vw,26px) 26px}
+.filtri.mat button{min-height:40px;font-size:15px;border-radius:99px;box-shadow:none;padding:4px 16px}
+.filtri.mat button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:26px 22px;margin-top:6px}
+.vuoto{grid-column:1/-1;padding:20px 0}
+.pcard{all:unset;cursor:pointer;display:flex;flex-direction:column;position:relative;border-radius:8px 16px 16px 8px;background:var(--m);color:#fff;
+ padding:16px 16px 16px 34px;min-height:330px;box-shadow:0 2px 0 rgba(0,0,0,.12),6px 8px 0 -2px #00000014;transition:transform .15s}
+.pcard:hover{transform:rotate(-1deg) translateY(-3px)}
+.pcard:focus-visible{outline:3px solid var(--pen);outline-offset:4px}
+.pcard::before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:12px;
+ background:radial-gradient(circle at 6px 6px,#ffffffcc 3.5px,#0000 4px) 0 0/12px 22px repeat-y}
+.pcard::after{content:"";position:absolute;left:0;top:0;bottom:0;width:28px;border-radius:8px 0 0 8px;background:#00000018}
+.foto{display:block;background:#fff;padding:7px 7px 7px;border-radius:3px;box-shadow:0 2px 6px #0003;transform:rotate(-1.5deg);position:relative}
+.pcard:nth-child(even) .foto{transform:rotate(1.2deg)}
+.foto .art{display:block;width:100%;height:auto;aspect-ratio:400/230;border-radius:2px}
+.etichetta{display:block;background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px 14px;margin-top:16px;flex:1;
+ box-shadow:inset 0 0 0 2px #00000010}
+.etichetta h2{font-size:25px}
+.etichetta .chi{display:block;font-weight:700;color:var(--m);font-size:15px;margin-top:4px;filter:brightness(.8)}
+.etichetta .det{display:block;font-size:14px;color:var(--soft)}
+.go{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700;font-family:"Baloo 2",system-ui,sans-serif;font-size:19px}
+.go .st{color:var(--gold);letter-spacing:2px;font-size:20px;text-shadow:0 1px 0 #0003}
+.es{position:absolute;top:-10px;right:14px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;transform:rotate(4deg)}
+.how{margin-top:26px;font-size:15px;color:var(--soft);max-width:70ch}
+.how b{color:var(--ink)}
+
+/* ---------- LEZIONE ---------- */
+#player{display:none}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h2{font-size:clamp(22px,3vw,30px);flex:1 1 220px}
+.tag{font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--m);color:#fff;white-space:nowrap}
+.dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.dots i{height:10px;flex:1 1 18px;max-width:46px;border-radius:99px;background:#c3d0e2;display:block;transition:background .3s}
+.dots i.on{background:var(--m)}.dots i.q{flex:0 0 18px;height:18px;border-radius:50%;border:3px solid #c3d0e2;background:#fff}
+.dots i.q.on{border-color:var(--m);background:var(--gold)}
+.stage{position:relative;background:var(--paper);border-radius:6px 20px 20px 6px;box-shadow:0 2px 0 #c3d0e2,8px 10px 0 -3px #1d2b4812;
+ padding:clamp(18px,3vw,30px) clamp(16px,3vw,34px) clamp(20px,3vw,30px) clamp(46px,7vw,74px);
+ background-image:linear-gradient(90deg,transparent calc(clamp(30px,5vw,52px) - 1px),var(--margin) calc(clamp(30px,5vw,52px) - 1px),var(--margin) calc(clamp(30px,5vw,52px) + 1px),transparent 0),
+  repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 35px)}
+.stage .foto{max-width:760px;margin:6px auto 22px;padding:9px;transform:rotate(-.8deg)}
+.stage .foto::before,.stage .foto::after{content:"";position:absolute;width:96px;height:28px;background:var(--tape);top:-12px;box-shadow:0 1px 2px #0002}
+.stage .foto::before{left:-18px;transform:rotate(-28deg)}.stage .foto::after{right:-18px;transform:rotate(26deg)}
+.pic{aspect-ratio:400/230;width:100%;display:block;background:#eaf2fc;border-radius:2px}
+.body h3{font-size:clamp(28px,3.8vw,38px);color:var(--m);filter:brightness(.85);margin-bottom:6px}
+.body p{margin:0;font-size:clamp(19px,2.3vw,22px);line-height:35px;max-width:60ch}
+.lvl-el .body p{font-size:clamp(21px,2.8vw,25px);line-height:35px}
+.fade{animation:fin .4s ease}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.stage.va{animation:va .45s cubic-bezier(.2,.8,.3,1)}.stage.torna{animation:torna .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes va{from{opacity:0;transform:translateX(50px) rotate(1deg)}}@keyframes torna{from{opacity:0;transform:translateX(-50px) rotate(-1deg)}}
+.fr{transition:background .25s;border-radius:4px;padding:2px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fr.now{background:linear-gradient(transparent 12%,#ffe36e 12%,#ffe36e 88%,transparent 88%)}
+.opts{display:grid;gap:12px;margin-top:18px}
+.opts button{text-align:left;font-size:clamp(18px,2.2vw,21px);min-height:60px;font-weight:700;padding:12px 18px 12px 52px;position:relative}
+.opts button::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border:3px solid #c3d0e2;border-radius:50%}
+.opts button.ok{border-color:var(--ok);background:var(--okbg);box-shadow:0 3px 0 var(--ok)}
+.opts button.ok::before{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px #fff}
+.opts button.ko{border-color:var(--ko);background:var(--kobg);animation:shake .35s}
+.opts button:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;font-weight:700;min-height:1.6em;font-size:19px}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.ctrl{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.ctrl .main{flex:1 1 220px;background:var(--pen);color:#fff;border-color:#183e9c;box-shadow:0 4px 0 #183e9c;font-size:21px;font-family:"Baloo 2",system-ui,sans-serif}
+.ctrl .main:disabled{opacity:.35;cursor:not-allowed}
+.voice.on{border-color:var(--m);color:var(--m)}
+.res{text-align:center}
+.stars{display:flex;justify-content:center;gap:10px;margin:4px 0 10px}
+.stars span{font-size:76px;line-height:1;color:#d5deea}
+.stars span.on{color:var(--gold);text-shadow:0 3px 0 #c98f12;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.stars span.on:nth-child(2){animation-delay:.15s}.stars span.on:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.res p{margin:0 auto}
+.rev{text-align:left;margin-top:20px;display:grid;gap:12px}
+.rev div{padding:12px 16px;border-radius:10px;background:#fff8dc;border-left:6px solid var(--gold)}
+.rev b{display:block}
+#coriandoli{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:600px){.stage{padding-left:38px;background-image:linear-gradient(90deg,transparent 23px,var(--margin) 23px,var(--margin) 25px,transparent 0),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 35px)}
+ .stage .foto::before,.stage .foto::after{width:64px}}
 </style>
 </head>
 <body>
 
-<style>
-#home h1{font-size:clamp(34px,5vw,50px);color:var(--pen)}
-#home .sub{color:var(--soft);margin:8px 0 22px;max-width:60ch}
-.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
-.pcard{text-align:left;padding:0;overflow:hidden;border-radius:22px;border:2px solid var(--line);display:flex;flex-direction:column}
-.pcard .art{height:150px;display:block}
-.pcard .tx{padding:16px 20px 20px}
-.pcard h2{font-size:26px}.pcard p{margin:6px 0 0;color:var(--soft)}
-.pcard .go{display:inline-block;margin-top:12px;font-weight:800;color:var(--pen)}
-.pcard:hover{transform:translateY(-2px);transition:transform .15s}
-.filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.filtri button{min-height:44px;border-radius:99px;padding:6px 16px;font-weight:700}
-.filtri button.on{background:var(--pen);border-color:var(--pen);color:#fff}
-.filtri.mat button{min-height:38px;font-size:15px}
-.vuoto{grid-column:1/-1}
-.how{margin-top:26px;padding:16px 20px;border-radius:16px;background:var(--card);border:2px dashed var(--line)}
-.how b{color:var(--pen)}
-</style>
 <section id="home" class="wrap">
-  <h1>Le mie lezioni animate</h1>
-  <p class="sub">Scegli chi studia. La lezione scorre a schede con la voce, ti fa qualche domanda a metà e alla fine c'è il quiz con le stelle.</p>
+  <h1>Le mie lezioni</h1>
+  <p class="sub">Scegli un quaderno. Ascolti la lezione scheda per scheda, rispondi a qualche domanda e alla fine c'è il quiz con le stelle.</p>
   <div class="filtri" id="fChi" role="group" aria-label="Chi studia"></div>
+  <div class="scaffale">
   <div class="filtri mat" id="fMat" role="group" aria-label="Materia"></div>
   <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
+  </div>
   <p class="note" id="offline" aria-live="polite"></p>
-  <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat: la nuova lezione, con la voce già registrata, comparirà qui in cima, senza cancellare le altre.</div>
+  <p class="how"><b>Nuove lezioni:</b> fotografa le pagine del libro e mandale a Claude in chat. La lezione compare qui in cima con la voce già registrata; le altre restano.</p>
 </section>
 
-<style>
-#player{display:none}
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.top h2{font-size:clamp(20px,3vw,28px);flex:1 1 220px}
-.tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--hi);color:#fff;white-space:nowrap}
-.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
-.dots i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}
-.dots i.on{background:var(--pen)}.dots i.q{border-radius:3px}
-.stage{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 30px -18px #1f56d688}
-.pic{aspect-ratio:400/230;width:100%;display:block;background:light-dark(#eaf3ff,#13203a)}
-.body{padding:clamp(16px,3vw,28px)}
-.body h3{font-size:clamp(24px,3.4vw,34px);color:var(--pen);margin-bottom:8px}
-.body p{margin:0;font-size:clamp(17px,2.2vw,21px);max-width:62ch}
-.lvl-el .body p{font-size:clamp(20px,2.8vw,25px)}
-.fade{animation:fin .45s ease}
-@keyframes fin{from{opacity:0;transform:translateY(10px)}}
-.stage.va{animation:va .4s ease}.stage.torna{animation:torna .4s ease}
-@keyframes va{from{opacity:0;transform:translateX(40px)}}@keyframes torna{from{opacity:0;transform:translateX(-40px)}}
-.fr{transition:background .25s,color .25s;border-radius:6px;padding:1px 2px;margin:0 -2px}
-.fr.now{background:light-dark(#fff1b8,#4a3b00)}
-#coriandoli{position:fixed;inset:0;pointer-events:none;z-index:50}
-.opts{display:grid;gap:10px;margin-top:16px}
-.opts button{text-align:left;font-size:clamp(17px,2.2vw,21px);font-weight:600;min-height:56px}
-.opts button.ok{border-color:var(--ok);background:light-dark(#e6f7ee,#123524)}
-.opts button.ko{border-color:var(--ko);animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.fb{margin-top:12px;font-weight:700;min-height:1.5em}
-.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
-.ctrl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.ctrl .main{flex:1 1 200px;background:var(--pen);color:#fff;border-color:var(--pen);font-weight:800;font-size:19px}
-.ctrl .main:disabled{opacity:.4;cursor:not-allowed}
-.voice.on{border-color:var(--hi);color:var(--hi);font-weight:800}
-.res{text-align:center}.stars{font-size:64px;letter-spacing:6px;color:var(--hi)}
-.rev{text-align:left;margin-top:16px;display:grid;gap:10px}
-.rev div{padding:12px 14px;border-radius:12px;border:2px solid var(--line)}
-.rev b{display:block}
-</style>
 <section id="player" class="wrap">
   <div class="top">
-    <button id="back" aria-label="Torna alle lezioni">← Lezioni</button>
+    <button id="back" aria-label="Torna ai quaderni">‹ Quaderni</button>
     <h2 id="lt"></h2>
     <span class="tag" id="ltag"></span>
     <button class="voice" id="voice" aria-pressed="false">🔊 Voce</button>
@@ -151,7 +187,11 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{u
 async function caricaElenco(){const box=$('#profList');
  try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
-const CHI=[['tutti','Tutte'],['el','👦 Elementari'],['me','🧑 Medie']];
+const MAT={scienze:'#2f9a62',storia:'#c8592e',geografia:'#2c78c9',italiano:'#7b52c7',matematica:'#d39416',inglese:'#c73b6c',grammatica:'#7b52c7',arte:'#d0457a',musica:'#3a8f8f',tecnologia:'#50709a'};
+const colore=m=>MAT[String(m).toLowerCase().split(/\s/)[0]]||'#5b6b88';
+const nStelle=(ok,n)=>ok===n?3:ok>=n*0.6?2:ok>0?1:0;
+const stelle=(ok,n)=>{const k=nStelle(ok,n);return '★'.repeat(k)+'☆'.repeat(3-k)};
+const CHI=[['tutti','Tutti'],['el','👦 Elementari'],['me','🧑 Medie']];
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
  const best=store.get('best')||{};let chi=store.get('chi')||'tutti',mat=store.get('mat')||'tutte';
  const perChi=ELENCO.filter(l=>chi==='tutti'||l.liv===chi);
@@ -161,7 +201,8 @@ function home(){stopVoice();$('#player').style.display='none';$('#home').style.d
  $('#fChi').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('chi',x.dataset.c);home()});
  $('#fMat').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('mat',x.dataset.m);home()});
  const vis=perChi.filter(l=>mat==='tutte'||l.materia===mat);
- $('#profList').innerHTML=vis.length?vis.map(l=>`<button class="pcard" data-f="${esc(l.file)}">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.ns} schede · quiz di ${l.nq}</p><span class="go">${best[l.id]!=null?'Rifai (record '+best[l.id]+'/'+l.nq+') →':'Inizia →'}</span></span></button>`).join(''):'<p class="note vuoto">Nessuna lezione qui per ora.</p>';
+ $('#profList').innerHTML=vis.length?vis.map(l=>{const r=best[l.id],st=r==null?'':stelle(r,l.nq);
+  return `<button class="pcard" style="--m:${colore(l.materia)}" data-f="${esc(l.file)}">${l.esempio?'<span class="es">esempio</span>':''}<span class="foto">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}</span><span class="etichetta"><h2>${esc(l.titolo)}</h2><span class="chi">${esc(l.materia)}, ${esc(l.classe)}</span><span class="det">${l.ns} schede e quiz di ${l.nq} domande</span></span><span class="go"><span>${r!=null?'Rifai':'Inizia'}</span><span class="st" aria-label="${r!=null?'record '+r+' su '+l.nq:''}">${st}</span></span></button>`}).join(''):'<p class="note vuoto">Qui non ci sono ancora lezioni. Manda a Claude le foto del libro per crearne una.</p>';
  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>apri(b));}
 
 async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)return;
@@ -173,23 +214,23 @@ async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)
 /* ---------- PLAYER ---------- */
 function start(lez){L=lez;i=0;phase='scene';qi=0;answers=[];ripasso=false;qlist=L.quiz.map((_,k)=>k);
  voiceOn=true;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);
- $('#home').style.display='none';$('#player').style.display='block';$('#player').className='wrap lvl-'+L.liv;
+ $('#home').style.display='none';$('#player').style.display='block';$('#player').className='wrap lvl-'+L.liv;$('#player').style.setProperty('--m',colore(L.materia));
  $('#lt').textContent=L.titolo;$('#ltag').textContent=L.classe+' · '+L.materia;render();window.scrollTo(0,0)}
 
 function dots(){$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase!=='scene'?'on':''} ${s.q?'q':''}"></i>`).join('')+`<i class="q ${phase==='res'?'on':''}" title="quiz" style="width:30px;border-radius:7px"></i>`}
 
 function render(){dots();const st=$('#stage');st.classList.remove('va','torna');void st.offsetWidth;st.classList.add(dir);dir='va';
  if(phase==='scene'){const s=L.scene[i];solved=!s.q;
-  st.innerHTML=svg(s.pic)+`<div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${bottoni(s.o)}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
+  st.innerHTML=`<div class="foto">${svg(s.pic)}</div><div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${bottoni(s.o)}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>← Indietro</button><button class="main" id="next" ${solved?'':'disabled'}>${i===L.scene.length-1?'Vai al quiz ⭐':'Avanti →'}</button></div></div>`;
   if(s.q)st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>check(b,s));
   speak(s.q?s.q:s.h+'. '+s.p,'s'+i);
  }else if(phase==='quiz'){const n=qlist[qi],q=L.quiz[n];
-  st.innerHTML=svg(L.scene[Math.min(n,L.scene.length-1)].pic)+`<div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${esc(q.q)}</p><div class="opts">${bottoni(q.o)}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
+  st.innerHTML=`<div class="foto">${svg(L.scene[Math.min(n,L.scene.length-1)].pic)}</div><div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${esc(q.q)}</p><div class="opts">${bottoni(q.o)}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
   st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q,n));speak(q.q,'q'+n);
- }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=ok===n?3:ok>=n*0.6?2:ok>0?1:0;
+ }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=nStelle(ok,n);
   if(!ripasso){const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}}
-  st.innerHTML=`<div class="body fade res"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h3>${ripasso?'Ripasso: ':''}${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
+  st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
   ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
   <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
   speak(ok+' risposte giuste su '+n);if(stars===3)festa();
