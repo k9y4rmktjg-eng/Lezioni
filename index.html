@@ -43,12 +43,19 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .pcard h2{font-size:26px}.pcard p{margin:6px 0 0;color:var(--soft)}
 .pcard .go{display:inline-block;margin-top:12px;font-weight:800;color:var(--pen)}
 .pcard:hover{transform:translateY(-2px);transition:transform .15s}
+.filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.filtri button{min-height:44px;border-radius:99px;padding:6px 16px;font-weight:700}
+.filtri button.on{background:var(--pen);border-color:var(--pen);color:#fff}
+.filtri.mat button{min-height:38px;font-size:15px}
+.vuoto{grid-column:1/-1}
 .how{margin-top:26px;padding:16px 20px;border-radius:16px;background:var(--card);border:2px dashed var(--line)}
 .how b{color:var(--pen)}
 </style>
 <section id="home" class="wrap">
   <h1>Le mie lezioni animate</h1>
   <p class="sub">Scegli chi studia. La lezione scorre a schede con la voce, ti fa qualche domanda a metà e alla fine c'è il quiz con le stelle.</p>
+  <div class="filtri" id="fChi" role="group" aria-label="Chi studia"></div>
+  <div class="filtri mat" id="fMat" role="group" aria-label="Materia"></div>
   <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
   <p class="note" id="offline" aria-live="polite"></p>
   <div class="how"><b>Come nascono le lezioni:</b> fotografa le pagine del libro, mandale a Claude in chat: la nuova lezione, con la voce già registrata, comparirà qui in cima, senza cancellare le altre.</div>
@@ -70,6 +77,11 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .lvl-el .body p{font-size:clamp(20px,2.8vw,25px)}
 .fade{animation:fin .45s ease}
 @keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.stage.va{animation:va .4s ease}.stage.torna{animation:torna .4s ease}
+@keyframes va{from{opacity:0;transform:translateX(40px)}}@keyframes torna{from{opacity:0;transform:translateX(-40px)}}
+.fr{transition:background .25s,color .25s;border-radius:6px;padding:1px 2px;margin:0 -2px}
+.fr.now{background:light-dark(#fff1b8,#4a3b00)}
+#coriandoli{position:fixed;inset:0;pointer-events:none;z-index:50}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opts button{text-align:left;font-size:clamp(17px,2.2vw,21px);font-weight:600;min-height:56px}
 .opts button.ok{border-color:var(--ok);background:light-dark(#e6f7ee,#123524)}
@@ -101,7 +113,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 {
 /* Le lezioni sono file lezione-*.json; elenco.json (rigenerato da tools/aggiorna_elenco.py) le elenca. */
 const $=s=>document.querySelector(s);
-let ELENCO=[],L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false;
+let ELENCO=[],L=null,i=0,phase='scene',qi=0,answers=[],solved=false,voiceOn=false,qlist=[],ripasso=false,dir='va';
 const CACHE={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -112,14 +124,21 @@ let au=null;
 const pre=new Set();
 const aurl=k=>L.audio+k+'.mp3'+(L.av?'?v='+L.av:'');
 function prefetch(keys){if(!L||!L.audio)return;keys.forEach(k=>{const u=aurl(k);if(pre.has(u))return;pre.add(u);fetch(u).catch(()=>pre.delete(u))})}
+/* evidenzia la frase letta: con gli MP3 stima la posizione dal tempo trascorso, con la voce del dispositivo usa i "confini" delle parole */
+function evidenzia(pos){document.querySelectorAll('.fr').forEach(f=>f.classList.toggle('now',pos>=+f.dataset.a&&pos<+f.dataset.b))}
+function frasi(t,base){let out='',o=base;(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).forEach(f=>{out+=`<span class="fr" data-a="${o}" data-b="${o+f.length}">${esc(f)}</span>`;o+=f.length});return out}
 function speak(t,key){if(!voiceOn)return;stopVoice();
- if(key&&L&&L.audio){try{au=new Audio(aurl(key));au.onerror=()=>{au=null;speakTTS(t)};const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
+ if(key&&L&&L.audio){try{const a=new Audio(aurl(key));au=a;a.onerror=()=>{if(au===a){au=null;speakTTS(t)}};
+  a.ontimeupdate=()=>{if(au===a&&a.duration)evidenzia(a.currentTime/a.duration*t.length*1.04)};a.onended=()=>evidenzia(-1);
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return}catch(e){}}
  speakTTS(t)}
-function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;speechSynthesis.speak(u)}catch(e){}}
-function stopVoice(){try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function speakTTS(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=L&&L.liv==='el'?0.92:1;u.onboundary=e=>evidenzia(e.charIndex);u.onend=()=>evidenzia(-1);speechSynthesis.speak(u)}catch(e){}}
+function stopVoice(){evidenzia(-1);try{if(au){au.pause();au=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+const mescola=n=>{const a=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function bottoni(o){return mescola(o.length).map(k=>`<button data-k="${k}">${esc(o[k])}</button>`).join('')}
 /* audio utili subito dopo quello corrente */
 function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.push('s'+i+'ok','s'+i+'no');if(i+1<L.scene.length){k.push('s'+(i+1));if(L.scene[i+1].q)k.push('s'+(i+1)+'ok','s'+(i+1)+'no')}else k.push('q0');prefetch(k)}
- else if(phase==='quiz'){const k=['q'+qi+'g','q'+qi+'s'];if(qi+1<L.quiz.length)k.push('q'+(qi+1));prefetch(k)}}
+ else if(phase==='quiz'){const n=qlist[qi],k=['q'+n+'g','q'+n+'s'];if(qi+1<qlist.length)k.push('q'+qlist[qi+1]);prefetch(k)}}
 
 /* ---------- OFFLINE: copia di lezioni e audio sul dispositivo ---------- */
 function offlineSync(){try{const sw=navigator.serviceWorker;if(!sw)return;sw.ready.then(r=>{(sw.controller||r.active).postMessage({tipo:'sync',elenco:ELENCO})})}catch(e){}}
@@ -132,9 +151,17 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{u
 async function caricaElenco(){const box=$('#profList');
  try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;ELENCO=(await r.json()).lezioni||[];home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
+const CHI=[['tutti','Tutte'],['el','👦 Elementari'],['me','🧑 Medie']];
 function home(){stopVoice();$('#player').style.display='none';$('#home').style.display='block';
- const best=store.get('best')||{};
- $('#profList').innerHTML=ELENCO.map(l=>`<button class="pcard" data-f="${esc(l.file)}">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.ns} schede · quiz di ${l.nq}</p><span class="go">${best[l.id]!=null?'Rifai (record '+best[l.id]+'/'+l.nq+') →':'Inizia →'}</span></span></button>`).join('');
+ const best=store.get('best')||{};let chi=store.get('chi')||'tutti',mat=store.get('mat')||'tutte';
+ const perChi=ELENCO.filter(l=>chi==='tutti'||l.liv===chi);
+ const materie=[...new Set(perChi.map(l=>l.materia))].sort();if(mat!=='tutte'&&!materie.includes(mat))mat='tutte';
+ $('#fChi').innerHTML=CHI.map(([k,t])=>`<button data-c="${k}" class="${k===chi?'on':''}" aria-pressed="${k===chi}">${t}</button>`).join('');
+ $('#fMat').innerHTML=materie.length>1?['tutte',...materie].map(m=>`<button data-m="${esc(m)}" class="${m===mat?'on':''}" aria-pressed="${m===mat}">${m==='tutte'?'Tutte le materie':esc(m)}</button>`).join(''):'';
+ $('#fChi').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('chi',x.dataset.c);home()});
+ $('#fMat').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('mat',x.dataset.m);home()});
+ const vis=perChi.filter(l=>mat==='tutte'||l.materia===mat);
+ $('#profList').innerHTML=vis.length?vis.map(l=>`<button class="pcard" data-f="${esc(l.file)}">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}<span class="tx"><h2>${esc(l.titolo)}</h2>${l.esempio?'<p class="note">Esempio</p>':''}<p>${esc(l.classe)} · ${esc(l.materia)} · ${l.ns} schede · quiz di ${l.nq}</p><span class="go">${best[l.id]!=null?'Rifai (record '+best[l.id]+'/'+l.nq+') →':'Inizia →'}</span></span></button>`).join(''):'<p class="note vuoto">Nessuna lezione qui per ora.</p>';
  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>apri(b));}
 
 async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)return;
@@ -144,46 +171,55 @@ async function apri(b){const meta=ELENCO.find(l=>l.file===b.dataset.f);if(!meta)
  catch(e){go.textContent='Errore di rete, riprova'}finally{setTimeout(()=>{if(go.isConnected)go.textContent=old},1500)}}
 
 /* ---------- PLAYER ---------- */
-function start(lez){L=lez;i=0;phase='scene';qi=0;answers=[];
+function start(lez){L=lez;i=0;phase='scene';qi=0;answers=[];ripasso=false;qlist=L.quiz.map((_,k)=>k);
  voiceOn=true;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);
  $('#home').style.display='none';$('#player').style.display='block';$('#player').className='wrap lvl-'+L.liv;
  $('#lt').textContent=L.titolo;$('#ltag').textContent=L.classe+' · '+L.materia;render();window.scrollTo(0,0)}
 
 function dots(){$('#dots').innerHTML=L.scene.map((s,k)=>`<i class="${k<=i||phase!=='scene'?'on':''} ${s.q?'q':''}"></i>`).join('')+`<i class="q ${phase==='res'?'on':''}" title="quiz" style="width:30px;border-radius:7px"></i>`}
 
-function render(){dots();const st=$('#stage');
+function render(){dots();const st=$('#stage');st.classList.remove('va','torna');void st.offsetWidth;st.classList.add(dir);dir='va';
  if(phase==='scene'){const s=L.scene[i];solved=!s.q;
-  st.innerHTML=svg(s.pic)+`<div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${s.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>`}
+  st.innerHTML=svg(s.pic)+`<div class="body fade">${s.q?`<h3>🤔 Domanda veloce</h3><p>${esc(s.q)}</p><div class="opts">${bottoni(s.o)}</div><div class="fb" id="fb"></div>`:`<h3>${esc(s.h)}</h3><p>${frasi(s.p,(s.h+'. ').length)}</p>`}
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>← Indietro</button><button class="main" id="next" ${solved?'':'disabled'}>${i===L.scene.length-1?'Vai al quiz ⭐':'Avanti →'}</button></div></div>`;
   if(s.q)st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>check(b,s));
   speak(s.q?s.q:s.h+'. '+s.p,'s'+i);
- }else if(phase==='quiz'){const q=L.quiz[qi];
-  st.innerHTML=svg(L.scene[Math.min(qi,L.scene.length-1)].pic)+`<div class="body fade"><h3>Quiz ${qi+1} di ${L.quiz.length}</h3><p>${esc(q.q)}</p><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===L.quiz.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
-  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q));speak(q.q,'q'+qi);
- }else{const ok=answers.filter(Boolean).length,n=L.quiz.length,stars=ok===n?3:ok>=n*0.6?2:ok>0?1:0;
-  const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}
-  st.innerHTML=`<div class="body fade res"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h3>${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
-  ${ok<n?`<div class="rev">${L.quiz.map((q,k)=>answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`).join('')}</div>`:''}
-  <div class="ctrl"><button id="again">↺ Rifai la lezione</button><button class="main" id="next">Torna alle lezioni</button></div></div>`;
-  speak(ok+' risposte giuste su '+n);
+ }else if(phase==='quiz'){const n=qlist[qi],q=L.quiz[n];
+  st.innerHTML=svg(L.scene[Math.min(n,L.scene.length-1)].pic)+`<div class="body fade"><h3>${ripasso?'🔁 Ripasso':'Quiz'} ${qi+1} di ${qlist.length}</h3><p>${esc(q.q)}</p><div class="opts">${bottoni(q.o)}</div><div class="fb" id="fb"></div><div class="ctrl"><button class="main" id="next" disabled>${qi===qlist.length-1?'Vedi il risultato':'Prossima →'}</button></div></div>`;
+  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>quizAns(b,q,n));speak(q.q,'q'+n);
+ }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=ok===n?3:ok>=n*0.6?2:ok>0?1:0;
+  if(!ripasso){const best=store.get('best')||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set('best',best)}}
+  st.innerHTML=`<div class="body fade res"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h3>${ripasso?'Ripasso: ':''}${ok} risposte giuste su ${n}</h3><p style="margin:0 auto">${stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!'}</p>
+  ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(q.o[q.ok])}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
+  <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
+  speak(ok+' risposte giuste su '+n);if(stars===3)festa();
  }
  bind();if(phase!=='res')prossimiAudio()}
 
-function bind(){const p=$('#prev'),n=$('#next'),a=$('#again');
- if(p)p.onclick=()=>{i--;render()};
+function bind(){const p=$('#prev'),n=$('#next'),a=$('#again'),r=$('#ripassa');
+ if(p)p.onclick=()=>{i--;dir='torna';render()};
+ if(r)r.onclick=()=>{qlist=qlist.filter(k=>!answers[k]);ripasso=true;phase='quiz';qi=0;render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})};
  if(a)a.onclick=()=>start(L);
- if(n)n.onclick=()=>{if(phase==='scene'){if(i<L.scene.length-1)i++;else{phase='quiz';qi=0}}else if(phase==='quiz'){if(qi<L.quiz.length-1)qi++;else phase='res'}else return home();render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}}
+ if(n)n.onclick=()=>{if(phase==='scene'){if(i<L.scene.length-1)i++;else{phase='quiz';qi=0}}else if(phase==='quiz'){if(qi<qlist.length-1)qi++;else phase='res'}else return home();render();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})}}
 
 function check(b,s){const k=+b.dataset.k,fb=$('#fb');
  if(k===s.ok){b.classList.add('ok');fb.className='fb ok';fb.textContent='✔ '+s.s;$('#next').disabled=false;$('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);speak(s.s,'s'+i+'ok')}
  else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko');fb.className='fb ko';fb.textContent='Non proprio. '+s.hint;speak('Non proprio. '+s.hint,'s'+i+'no')}}
 
-function quizAns(b,q){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[qi]=good;
+function quizAns(b,q,n){const k=+b.dataset.k,fb=$('#fb'),good=k===q.ok;answers[n]=good;
  $('.opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.ok)x.classList.add('ok')});
- if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+qi+(good?'g':'s'))}
+ if(!good)b.classList.add('ko');fb.className='fb '+(good?'ok':'ko');fb.textContent=(good?'✔ Giusto! ':'✘ ')+q.s;$('#next').disabled=false;speak((good?'Giusto! ':'')+q.s,'q'+n+(good?'g':'s'))}
+
+/* festa con coriandoli per 3 stelle */
+function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=document.createElement('canvas');c.id='coriandoli';document.body.appendChild(c);const x=c.getContext('2d');
+ const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,col=['#1f56d6','#ff9f1c','#2ec4b6','#e71d36','#ffd23f','#8e44ad'];
+ const P=Array.from({length:140},()=>({x:Math.random()*W,y:-Math.random()*H*0.5,v:(2+Math.random()*4)*devicePixelRatio,d:(Math.random()-.5)*3,a:Math.random()*6,s:(6+Math.random()*8)*devicePixelRatio,c:col[Math.floor(Math.random()*col.length)]}));
+ const t0=performance.now();(function f(t){x.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.v;p.x+=p.d;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+  if(t-t0<3500)requestAnimationFrame(f);else c.remove()})(t0)}
 
 $('#back').onclick=home;
-$('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qi].q,'q'+qi)}};
+$('#voice').onclick=()=>{voiceOn=!voiceOn;$('#voice').classList.toggle('on',voiceOn);$('#voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)stopVoice();else{if(phase==='scene'){const s=L.scene[i];speak(s.q||s.h+'. '+s.p,'s'+i)}else if(phase==='quiz')speak(L.quiz[qlist[qi]].q,'q'+qlist[qi])}};
 caricaElenco();
 }
 </script>
