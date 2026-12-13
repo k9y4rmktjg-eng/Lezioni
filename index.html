@@ -78,6 +78,19 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .ciao button{min-height:44px;font-size:15px;box-shadow:none;padding:6px 14px}
 .altri{margin-top:18px;font-size:15px;min-height:44px;box-shadow:none}
 
+/* ---------- DA RIPASSARE ---------- */
+#ripassare{margin:0 0 22px}
+#ripassare h2{font-size:26px;margin:0 0 10px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rcard{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;background:var(--paper);border:2px solid #c3d0e2;border-left:10px solid var(--m);border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 3px 0 #c3d0e2}
+.rcard:active{transform:translateY(3px);box-shadow:none}
+.rcard:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.rcard .mini{flex:0 0 92px;width:92px;aspect-ratio:400/230;border-radius:6px;overflow:hidden;background:#eaf2fc}
+.rcard .mini svg{width:100%;height:100%;display:block}
+.rcard b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:19px;line-height:1.15}
+.rcard .perche{display:block;font-size:14px;color:var(--soft);line-height:1.35;margin-top:2px}
+.rcard .st{color:var(--gold);letter-spacing:1px}
+
 /* ---------- LEZIONE ---------- */
 #player{display:none}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -177,6 +190,7 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
   <div class="ciao"><span class="io" id="io"></span><button id="cambia">↔ Cambia</button></div>
   <h1>Le mie lezioni</h1>
   <p class="sub">Scegli un quaderno. Ascolti la lezione scheda per scheda, rispondi a qualche domanda e alla fine c'è il quiz con le stelle.</p>
+  <div id="ripassare" hidden><h2>🔁 Da ripassare</h2><div class="rlist" id="rlist"></div></div>
   <div class="scaffale">
   <div class="filtri mat" id="fMat" role="group" aria-label="Materia"></div>
   <div class="prof" id="profList"><p class="note">Caricamento lezioni…</p></div>
@@ -314,6 +328,13 @@ function chiSei(){stopVoice();$('#home').style.display='none';$('#player').style
   return `<div class="profilo" style="--pc:${P.c}"><button class="scegli" data-p="${k}"><span class="av">${P.av}</span><span class="nm">${esc(nome(k))}</span><span class="cl">${P.cl} · ${n} ${n===1?'lezione':'lezioni'}</span></button><button class="rin" data-r="${k}" aria-label="Cambia nome">✏️ Nome</button></div>`}).join('');
  $('#profili').querySelectorAll('.scegli').forEach(b=>b.onclick=()=>{IO=b.dataset.p;ALTRI=false;try{sessionStorage.setItem('io',IO)}catch(e){}home()});
  $('#profili').querySelectorAll('.rin').forEach(b=>b.onclick=()=>{const k=b.dataset.r,v=prompt('Come ti chiami?',nome(k));if(v==null)return;const nm=store.get('nomi')||{};nm[k]=v.trim().slice(0,20);store.set('nomi',nm);chiSei()})}
+/* lezioni da riprendere: meno di 3 stelle, oppure 3 stelle ma non riprese da almeno 7 giorni */
+const GIORNI_RIPASSO=7;
+function daRipassare(best){const quando=store.get('quando_'+IO)||{},ora=Date.now();
+ return ELENCO.filter(l=>l.liv===IO&&best[l.id]!=null).map(l=>{const st=nStelle(best[l.id],l.nq),gg=quando[l.id]?Math.floor((ora-quando[l.id])/864e5):null;
+  if(st<3)return{l,peso:st*1000-(gg||0),perche:`<span class="st">${stelle(best[l.id],l.nq)}</span> rifalla per arrivare a 3 stelle`};
+  if(gg!=null&&gg>=GIORNI_RIPASSO)return{l,peso:3000-gg,perche:`<span class="st">★★★</span> fatta ${gg} giorni fa: un ripasso veloce?`};
+  return null}).filter(Boolean).sort((a,b)=>a.peso-b.peso).slice(0,4)}
 function home(){const gb=$('#glbox');if(gb)gb.remove();if(!IO||!PROF[IO])return chiSei();stopVoice();$('#player').style.display='none';$('#chi').style.display='none';$('#home').style.display='block';
  const best=store.get('best_'+IO)||{};let mat=store.get('mat_'+IO)||'tutte';
  $('#io').textContent=PROF[IO].av+' '+nome(IO);
@@ -324,6 +345,9 @@ function home(){const gb=$('#glbox');if(gb)gb.remove();if(!IO||!PROF[IO])return 
   $('#fMat').innerHTML=materie.length>1?['tutte',...materie].map(m=>`<button data-m="${esc(m)}" class="${m===mat?'on':''}" aria-pressed="${m===mat}">${m==='tutte'?'Tutte le materie':esc(m)}</button>`).join(''):'';
  $('#fMat').querySelectorAll('button').forEach(x=>x.onclick=()=>{store.set('mat_'+IO,x.dataset.m);home()});
  const vis=perChi.filter(l=>mat==='tutte'||l.materia===mat);
+ const rip=daRipassare(best);$('#ripassare').hidden=!rip.length;
+ $('#rlist').innerHTML=rip.map(({l,perche})=>`<button class="rcard" style="--m:${colore(l.materia)}" data-f="${esc(l.file)}"><span class="mini">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}</span><span><b>${esc(l.titolo)}</b><span class="perche">${perche}</span><span class="go" hidden></span></span></button>`).join('');
+ document.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>apri(b));
  $('#profList').innerHTML=vis.length?vis.map(l=>{const r=best[l.id],st=r==null?'':stelle(r,l.nq);
   return `<button class="pcard" style="--m:${colore(l.materia)}" data-f="${esc(l.file)}">${l.esempio?'<span class="es">esempio</span>':''}<span class="foto">${svg(l.cover,'art').replace('<svg class="art"','<svg class="art" preserveAspectRatio="xMidYMid slice"')}</span><span class="etichetta"><h2>${esc(l.titolo)}</h2><span class="chi">${esc(l.materia)}, ${esc(l.classe)}</span><span class="det">${l.ns} schede e quiz di ${l.nq} domande</span></span><span class="go"><span>${r!=null?'Rifai':'Inizia'}</span><span class="st" aria-label="${r!=null?'record '+r+' su '+l.nq:''}">${st}</span></span></button>`}).join(''):'<p class="note vuoto">Qui non ci sono ancora lezioni. Manda a Claude le foto del libro per crearne una.</p>';
  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>apri(b));}
@@ -353,7 +377,8 @@ function render(){const gb=$('#glbox');if(gb)gb.remove();dots();const st=$('#sta
   monta(q,good=>quizAns(good,q,n));speak(q.q,'q'+n);
  }else{const ok=qlist.filter(k=>answers[k]).length,n=qlist.length,stars=nStelle(ok,n);
   const frase1=(ok===0?'Nessuna risposta giusta':ok===1?'Una risposta giusta':ok+' risposte giuste')+' su '+n,frase2=stars===3?'Perfetto, hai capito tutto!':stars===2?'Molto bene! Ripassa quelle sbagliate.':'Rivediamo insieme la lezione: ce la fai!';
-  if(!ripasso&&IO){const kb='best_'+IO,best=store.get(kb)||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set(kb,best)}}
+  if(!ripasso&&IO){const kb='best_'+IO,best=store.get(kb)||{};if(best[L.id]==null||ok>best[L.id]){best[L.id]=ok;store.set(kb,best)}
+   const kq='quando_'+IO,qd=store.get(kq)||{};qd[L.id]=Date.now();store.set(kq,qd)}
   st.innerHTML=`<div class="body fade res"><div class="stars" aria-label="${stars} stelle su 3">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}">★</span>`).join('')}</div><h3>${ripasso?'Ripasso: ':''}${frase1}</h3><p style="margin:0 auto">${frase2}</p>
   ${ok<n?`<div class="rev">${qlist.map(k=>{const q=L.quiz[k];return answers[k]?'':`<div><b>${esc(q.q)}</b>✔ ${esc(giusta(q))}<br><span class="note">${esc(q.s)}</span></div>`}).join('')}</div>`:''}
   <div class="ctrl">${ok<n?'<button id="ripassa" class="main">🔁 Ripassa gli errori</button>':''}<button id="again">↺ Rifai la lezione</button><button ${ok<n?'':'class="main"'} id="next">Torna alle lezioni</button></div></div>`;
