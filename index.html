@@ -178,7 +178,8 @@ function prossimiAudio(){if(phase==='scene'){const k=[],s=L.scene[i];if(s.q)k.pu
 
 /* ---------- OFFLINE: copia di lezioni e audio sul dispositivo ---------- */
 function offlineSync(){try{const sw=navigator.serviceWorker;if(!sw)return;sw.ready.then(r=>{(sw.controller||r.active).postMessage({tipo:'sync',elenco:ELENCO})})}catch(e){}}
-try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ let ricarica=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ricarica){ricarica=false;location.reload()}});
  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{},box=$('#offline');if(d.tipo!=='offline'||!box)return;
   if(!navigator.onLine&&d.fatti<d.tot){box.textContent='📴 Senza connessione: '+d.fatti+' audio su '+d.tot+' disponibili.';return}
   box.textContent=d.fatti>=d.tot?'✅ Tutte le lezioni sono disponibili anche senza internet.':(d.finito?'⚠️ Copia offline incompleta ('+d.fatti+' su '+d.tot+'): riprova con la connessione.':'⬇️ Salvo le lezioni per usarle senza internet: '+d.fatti+' su '+d.tot+'…')})}}catch(e){}

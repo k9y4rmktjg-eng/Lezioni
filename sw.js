@@ -2,7 +2,7 @@
    - pagina ed elenco: prima la rete (per avere le novità), se manca usa la copia salvata;
    - lezioni e audio hanno l'indirizzo con la versione (?v=...): una volta salvati si usano dalla copia;
    - quando la pagina lo chiede ("sync") scarica tutte le lezioni e i loro audio e cancella le versioni vecchie. */
-const VER = 'lezioni-v1';
+const VER = 'lezioni-v1';   // pagina aggiornata subito anche nell'app installata (rev. 2)
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icona-180.png', 'icona-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 async function reteSalva(req, chiave) {
   const c = await caches.open(VER);
   try {
-    const r = typeof req === 'string' ? await fetch(req, { cache: 'no-store' }) : await fetch(req);
+    const r = await fetch(typeof req === 'string' ? req : req.url, { cache: 'no-store' });   // sempre la versione nuova, senza cache del browser
     if (r.ok) c.put(chiave || req, r.clone());
     return r;
   } catch (e) {
