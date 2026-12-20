@@ -240,19 +240,13 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 </head>
 <body>
 <div id="lucchetto" style="position:fixed;inset:0;z-index:999;background:#dbe5f1;display:flex;align-items:center;justify-content:center;padding:20px">
-<form id="lkForm" style="background:#fff;border-radius:16px;padding:26px 24px;max-width:360px;width:100%;box-shadow:0 8px 30px #1d2b4822;text-align:center">
+<form id="lkForm" style="visibility:hidden;background:#fff;border-radius:16px;padding:26px 24px;max-width:360px;width:100%;box-shadow:0 8px 30px #1d2b4822;text-align:center">
 <h2 style="font:800 28px 'Baloo 2',system-ui,sans-serif;margin:0 0 6px;color:#1d2b48">Le mie lezioni</h2>
 <p style="margin:0 0 16px;color:#5d6b85">Scrivi la password per entrare</p>
 <input id="lkPw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;font-size:20px;padding:12px;border:2px solid #c3d0e2;border-radius:10px;box-sizing:border-box">
 <p id="lkErr" style="color:#c8372f;min-height:22px;margin:8px 0"></p>
 <button style="width:100%;background:#2353c9;color:#fff;border-color:#2353c9;font-weight:800">Entra</button></form></div>
-<script>(function(){const H='7e785df84df0a5447b1d910d8888d52b93a719458ddfbb991c519318859fd007',el=document.getElementById('lucchetto');
-const H2='adbd795302f3c3ed20a19b2117dfd6943514045f4835ed5980edb18db9b0a5d3';try{const c=localStorage.getItem('chiave');if(c===H||c===H2){el.remove();return}}catch(e){}
-document.getElementById('lkPw').focus();
-document.getElementById('lkForm').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkPw').value;
-const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
-const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(h===H||h===H2){try{localStorage.setItem('chiave',h);if(h===H2)localStorage.setItem('solo','el');else localStorage.removeItem('solo')}catch(e){}if(h===H2)location.reload();else el.remove()}else{document.getElementById('lkErr').textContent='Password sbagliata. Attento a maiuscole e minuscole.'}}})();</script>
+<script>(function(){const HH='80be13a0bd8c639dbd432c1f1af0de8f73269980d86a66ea64dc8b6cfa62b8e1',HH2='b89a0ae79ec9457d14837e54f87d4b2d66df8d8276def59847a3cce805ea9fa7',el=document.getElementById('lucchetto');const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');const entra=async(tok,primo)=>{const h=await sha(tok);if(h!==HH&&h!==HH2)return false;let solo=null;try{solo=localStorage.getItem('solo');localStorage.setItem('chiave',tok)}catch(e){}if(h===HH2&&solo!=='el'){try{localStorage.setItem('solo','el')}catch(e){}location.reload();return true}if(h===HH&&solo){try{localStorage.removeItem('solo')}catch(e){}location.reload();return true}el.remove();return true};let t=null;try{t=localStorage.getItem('chiave')}catch(e){}(t?entra(t):Promise.resolve(false)).then(r=>{if(!r){document.getElementById('lkForm').style.visibility='visible';document.getElementById('lkPw').focus()}});document.getElementById('lkForm').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkPw').value.trim();if(!await entra(await sha(v)))document.getElementById('lkErr').textContent='Password sbagliata. Attento a maiuscole e minuscole.'}})();</script>
 
 
 <section id="chi" class="wrap">
