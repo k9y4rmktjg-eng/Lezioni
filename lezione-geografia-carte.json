@@ -1,0 +1,142 @@
+{
+ "id": "carte",
+ "data": "2026-12-20",
+ "liv": "el",
+ "classe": "3ª elementare",
+ "materia": "Geografia",
+ "titolo": "Le carte",
+ "audio": "audio/carte/",
+ "glossario": {
+  "rappresentazioni": "Una rappresentazione riproduce qualcosa con un'immagine, come un disegno o una carta.",
+  "cartografi": "Sono le persone che disegnano le carte geografiche.",
+  "satelliti": "Sono macchine lanciate nello spazio che girano intorno alla Terra e possono fotografarla.",
+  "margine": "È il bordo del foglio. Il margine superiore è il bordo in alto.",
+  "proporzioni": "Vuol dire che tutte le cose restano grandi o piccole nello stesso modo, una rispetto all'altra."
+ },
+ "scene": [
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctsat{animation:ctsat 3s ease-in-out infinite alternate}@keyframes ctsat{to{transform:translateX(14px)}}.ctflash{animation:ctfl 2s ease-out infinite}@keyframes ctfl{0%,60%{opacity:0}70%{opacity:.7}100%{opacity:0}}</style><rect width='400' height='230' fill='#14213d'/><rect width=\"400\" height=\"230\" fill=\"#14213d\"/><circle cx=\"0\" cy=\"0\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"67\" cy=\"29\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"134\" cy=\"58\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"201\" cy=\"87\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"268\" cy=\"26\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"335\" cy=\"55\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"2\" cy=\"84\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"69\" cy=\"23\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"136\" cy=\"52\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"203\" cy=\"81\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"270\" cy=\"20\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"337\" cy=\"49\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"4\" cy=\"78\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"71\" cy=\"17\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"138\" cy=\"46\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"205\" cy=\"75\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"272\" cy=\"14\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"339\" cy=\"43\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><g class=\"ctsat\"><rect x=\"40\" y=\"22\" width=\"34\" height=\"24\" rx=\"4\" fill=\"#8b8f97\" stroke=\"#4a4f57\" stroke-width=\"2\"/><rect x=\"8\" y=\"28\" width=\"28\" height=\"12\" fill=\"#2c78c9\"/><rect x=\"78\" y=\"28\" width=\"28\" height=\"12\" fill=\"#2c78c9\"/><circle cx=\"57\" cy=\"50\" r=\"5\" fill=\"#4a4f57\"/></g><path class=\"ctflash\" d=\"M57 56 L10 168 H110Z\" fill=\"#fff6c0\"/><path d=\"M-20 230 Q60 150 140 230Z\" fill=\"#4e9a52\"/><text x=\"70\" y=\"222\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" stroke=\"#14213d\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">foto dall'alto</text><path d=\"M150 120 H200\" stroke=\"#f5b72a\" stroke-width=\"5\"/><path d=\"M196 110 L214 120 L196 130Z\" fill=\"#f5b72a\"/><g class=\"ctp\" style=\"animation-delay:0.3s\"><g transform=\"translate(226 54) scale(1.05)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/><path d=\"M98 44 h10 v-8 h6 v8 h10 v6 h-10 v12 h-6 v-12 h-10z\" fill=\"#7b52c7\"/></g></g><text x=\"305\" y=\"196\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"16\" fill=\"#fff\" text-anchor=\"middle\" stroke=\"#14213d\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">la carta</text><text x=\"305\" y=\"36\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#f5b72a\" text-anchor=\"middle\" stroke=\"#14213d\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">disegnata dai cartografi</text></svg>",
+   "h": "Che cosa sono le carte",
+   "p": "Per orientarsi in un territorio molto grande servono le carte. Le carte sono rappresentazioni del territorio, fatte dai cartografi e dalle cartografe. Per disegnarle usano fotografie scattate dagli aerei o dai satelliti che girano intorno alla Terra. E seguono alcune regole precise."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}</style><rect width='400' height='230' fill='#f6efe2'/><line x1=\"200\" y1=\"16\" x2=\"200\" y2=\"214\" stroke=\"#c9bba3\" stroke-width=\"3\" stroke-dasharray=\"8 8\"/><text x=\"100\" y=\"34\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"18\" fill=\"#c8592e\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">di lato</text><text x=\"300\" y=\"34\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"18\" fill=\"#2c78c9\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">dall'alto</text><g class=\"ctp\" style=\"animation-delay:0s\"><rect x=\"52\" y=\"106\" width=\"96\" height=\"74\" fill=\"#f2d7a6\" stroke=\"#7a5233\" stroke-width=\"3\"/><path d=\"M40 108 L100 62 L160 108Z\" fill=\"#c8372f\" stroke=\"#7a5233\" stroke-width=\"3\"/><rect x=\"88\" y=\"140\" width=\"24\" height=\"40\" fill=\"#7a5233\"/><rect x=\"62\" y=\"122\" width=\"18\" height=\"16\" fill=\"#9fd0f0\" stroke=\"#7a5233\" stroke-width=\"2\"/><rect x=\"120\" y=\"122\" width=\"18\" height=\"16\" fill=\"#9fd0f0\" stroke=\"#7a5233\" stroke-width=\"2\"/><path d=\"M30 180 H170\" stroke=\"#5aa04a\" stroke-width=\"6\"/></g><g class=\"ctp\" style=\"animation-delay:0.4s\"><rect x=\"250\" y=\"76\" width=\"100\" height=\"100\" fill=\"#c8372f\" stroke=\"#7a5233\" stroke-width=\"3\"/><path d=\"M250 76 L300 126 L350 76 M250 176 L300 126 L350 176\" stroke=\"#8f2520\" stroke-width=\"3\" fill=\"none\"/><rect x=\"262\" y=\"180\" width=\"76\" height=\"8\" fill=\"#5aa04a\"/></g><g class=\"cteye\"><ellipse cx=\"300\" cy=\"56\" rx=\"16\" ry=\"9\" fill=\"#fff\" stroke=\"#1d2b48\" stroke-width=\"2\"/><circle cx=\"300\" cy=\"58\" r=\"5\" fill=\"#1d2b48\"/></g><text x=\"100\" y=\"214\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">come la vedi in strada</text><text x=\"300\" y=\"214\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">come la disegna la carta</text></svg>",
+   "h": "Prima regola: visto dall'alto",
+   "p": "Il territorio e tutto quello che c'è sopra vengono disegnati visti dall'alto, come li vedrebbe un uccello in volo. Per questo una casa, sulla carta, non ha la porta e le finestre: si vede solo il suo tetto."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctbob{animation:ctbob 1.6s ease-in-out infinite alternate}@keyframes ctbob{to{transform:translateY(8px)}}</style><rect width='400' height='230' fill='#e8f0f7'/><g class=\"ctp\" style=\"animation-delay:0s\"><g transform=\"translate(125 98) scale(1.0)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/><path d=\"M98 44 h10 v-8 h6 v8 h10 v6 h-10 v12 h-6 v-12 h-10z\" fill=\"#7b52c7\"/></g></g><g class=\"ctbob\"><ellipse cx=\"200\" cy=\"40\" rx=\"30\" ry=\"16\" fill=\"#fff\" stroke=\"#1d2b48\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"44\" r=\"9\" fill=\"#1d2b48\"/><path d=\"M200 62 V86\" stroke=\"#1d2b48\" stroke-width=\"3\" stroke-dasharray=\"5 5\"/></g><text x=\"320\" y=\"44\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"22\" fill=\"#c8592e\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">?</text></svg>",
+   "q": "Da dove si guarda il territorio per disegnare una carta?",
+   "o": [
+    "Dall'alto",
+    "Di lato, dalla strada",
+    "Da sotto terra"
+   ],
+   "ok": 0,
+   "s": "Giusto! Sulle carte tutto è disegnato visto dall'alto.",
+   "hint": "Pensa a come vede la città un uccello in volo."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctrosa{animation:ctrosa 2.2s cubic-bezier(.3,1.6,.5,1) both}@keyframes ctrosa{from{transform:rotate(-140deg)}}</style><rect width='400' height='230' fill='#eef3f9'/><rect x=\"30\" y=\"26\" width=\"150\" height=\"184\" rx=\"6\" fill=\"#fff\" stroke=\"#c3d0e2\" stroke-width=\"3\"/><path d=\"M30 30 H180\" stroke=\"#c8372f\" stroke-width=\"7\"/><text x=\"105\" y=\"54\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#c8372f\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">margine superiore</text><g transform=\"translate(40 70) scale(0.87)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/></g><text x=\"105\" y=\"196\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">il foglio</text><g transform=\"translate(300 118)\"><g class=\"ctrosa\"><path d=\"M0 -62 L12 0 L0 62 L-12 0Z\" fill=\"#1d2b48\"/><path d=\"M0 -62 L12 0 L-12 0Z\" fill=\"#c8372f\"/><path d=\"M-62 0 L0 -10 L62 0 L0 10Z\" fill=\"#8b8f97\"/></g><text x=\"0\" y=\"-70\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"20\" fill=\"#c8372f\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">NORD</text><text x=\"0\" y=\"92\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"16\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">SUD</text><text x=\"-80\" y=\"6\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">OVEST</text><text x=\"80\" y=\"6\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">EST</text></g></svg>",
+   "h": "Seconda regola: il Nord in alto",
+   "p": "Le carte sono orientate sempre allo stesso modo: il Nord va verso il margine superiore del foglio, cioè in alto. Così il Sud è in basso, l'Est a destra e l'Ovest a sinistra. Chi legge una carta sa subito dove sono i punti cardinali."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctsh{animation:ctsh .7s ease-in-out infinite alternate;transform-origin:200px 115px}@keyframes ctsh{to{transform:rotate(4deg)}}</style><rect width='400' height='230' fill='#f6efe2'/><g class=\"ctsh\"><rect x=\"110\" y=\"20\" width=\"180\" height=\"190\" rx=\"6\" fill=\"#fff\" stroke=\"#c3d0e2\" stroke-width=\"3\"/><g transform=\"translate(125 40) scale(1.0)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/></g><text x=\"200\" y=\"190\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"26\" fill=\"#c8372f\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">N ↓</text></g><text x=\"345\" y=\"120\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"30\" fill=\"#c8592e\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">?</text></svg>",
+   "t": "vf",
+   "q": "Sulle carte il Nord è verso il margine inferiore del foglio, cioè in basso.",
+   "v": false,
+   "s": "Falso! Il Nord è sempre in alto, verso il margine superiore del foglio.",
+   "hint": "Guarda dove punta la freccia rossa nella rosa dei venti."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}</style><rect width='400' height='230' fill='#f3f5f8'/><g class=\"ctp\" style=\"animation-delay:0s\"><g transform=\"translate(24 40) scale(1.25)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/><path d=\"M98 44 h10 v-8 h6 v8 h10 v6 h-10 v12 h-6 v-12 h-10z\" fill=\"#7b52c7\"/></g></g><rect x=\"224\" y=\"20\" width=\"160\" height=\"186\" rx=\"8\" fill=\"#fff\" stroke=\"#c3d0e2\" stroke-width=\"3\"/><g class=\"ctp\" style=\"animation-delay:0.2s\"><rect x=\"236\" y=\"34\" width=\"22\" height=\"22\" fill=\"#d6453b\"/><text x=\"272\" y=\"50\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"start\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">edificio</text></g><g class=\"ctp\" style=\"animation-delay:0.35s\"><circle cx=\"247\" cy=\"82\" r=\"11\" fill=\"#5aa04a\"/><text x=\"272\" y=\"88\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"start\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">albero, parco</text></g><g class=\"ctp\" style=\"animation-delay:0.5s\"><path d=\"M236 118 q12 -10 24 0\" stroke=\"#5aa9e0\" stroke-width=\"7\" fill=\"none\"/><text x=\"272\" y=\"120\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"start\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">fiume</text></g><g class=\"ctp\" style=\"animation-delay:0.6499999999999999s\"><path d=\"M236 146 H260\" stroke=\"#fff\" stroke-width=\"9\"/><path d=\"M236 146 H260\" stroke=\"#c9bba3\" stroke-width=\"2\"/><text x=\"272\" y=\"151\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"start\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">via</text></g><g class=\"ctp\" style=\"animation-delay:0.8s\"><path d=\"M240 170 h6 v-8 h4 v8 h6 v5 h-6 v12 h-4 v-12 h-6z\" fill=\"#7b52c7\"/><text x=\"272\" y=\"182\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"start\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">chiesa</text></g><text x=\"120\" y=\"200\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"15\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">ogni simbolo ha un significato</text></svg>",
+   "h": "Terza regola: i simboli",
+   "p": "Per indicare i vari elementi del territorio, le carte usano dei simboli: piccoli disegni e colori che hanno sempre lo stesso significato. Per esempio un quadratino rosso può essere un edificio, il verde un parco, una linea azzurra un fiume."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctsc{animation:ctsc 1.2s ease-out .3s both;transform-origin:70px 110px}@keyframes ctsc{from{transform:scale(1.7)}}</style><rect width='400' height='230' fill='#f6f8fb'/><text x=\"200\" y=\"30\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"17\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">tutto rimpicciolito nello stesso modo</text><rect x=\"16\" y=\"44\" width=\"176\" height=\"150\" rx=\"8\" fill=\"#fff\" stroke=\"#2f9a62\" stroke-width=\"4\"/><g class=\"ctsc\"><g transform=\"translate(30 70) scale(1.0)\"><path d=\"M0 70 H150\" stroke=\"#b8a888\" stroke-width=\"10\"/><g transform=\"translate(20 10.0) scale(1.0)\"><rect y=\"20\" width=\"50\" height=\"40\" fill=\"#f2d7a6\" stroke=\"#7a5233\" stroke-width=\"3\"/><path d=\"M-6 22 L25 0 L56 22Z\" fill=\"#c8372f\"/></g><rect x=\"90\" y=\"30\" width=\"8\" height=\"40\" fill=\"#7a5233\"/><circle cx=\"94\" cy=\"26\" r=\"20\" fill=\"#5aa04a\"/><rect x=\"118\" y=\"40\" width=\"26\" height=\"30\" fill=\"#b9c7da\" stroke=\"#5d6b85\" stroke-width=\"2\"/></g></g><text x=\"104\" y=\"186\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"18\" fill=\"#2f9a62\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">✔ giusto</text><rect x=\"208\" y=\"44\" width=\"176\" height=\"150\" rx=\"8\" fill=\"#fff\" stroke=\"#c8372f\" stroke-width=\"4\"/><g transform=\"translate(222 70) scale(1.0)\"><path d=\"M0 70 H150\" stroke=\"#b8a888\" stroke-width=\"10\"/><g transform=\"translate(20 49.0) scale(0.35)\"><rect y=\"20\" width=\"50\" height=\"40\" fill=\"#f2d7a6\" stroke=\"#7a5233\" stroke-width=\"3\"/><path d=\"M-6 22 L25 0 L56 22Z\" fill=\"#c8372f\"/></g><rect x=\"90\" y=\"30\" width=\"8\" height=\"40\" fill=\"#7a5233\"/><circle cx=\"94\" cy=\"26\" r=\"20\" fill=\"#5aa04a\"/><rect x=\"118\" y=\"40\" width=\"26\" height=\"30\" fill=\"#b9c7da\" stroke=\"#5d6b85\" stroke-width=\"2\"/></g><text x=\"296\" y=\"186\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"18\" fill=\"#c8372f\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">✘ solo la casa</text><text x=\"200\" y=\"220\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"14\" fill=\"#1d2b48\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">le proporzioni restano uguali</text></svg>",
+   "h": "La riduzione in scala",
+   "p": "I cartografi rimpiccioliscono tutti gli elementi del territorio nello stesso modo: questa è la riduzione in scala. Devono rispettare le proporzioni. Se disegnano una casa 100 volte più piccola, devono rimpicciolire 100 volte anche tutti gli altri edifici, le piazze e le vie."
+  },
+  {
+   "pic": "<svg viewBox='0 0 400 230' xmlns='http://www.w3.org/2000/svg'><style>.ctp{animation:ctp .5s ease-out both}@keyframes ctp{from{opacity:0;transform:translateY(10px)}}.ctzoom{animation:ctzoom 2s ease-in-out infinite alternate}@keyframes ctzoom{to{transform:translate(40px,-10px)}}</style><rect width='400' height='230' fill='#eef3e6'/><g class=\"ctp\" style=\"animation-delay:0s\"><g transform=\"translate(60 40) scale(1.4)\"><rect width=\"150\" height=\"110\" rx=\"4\" fill=\"#f4ecd6\" stroke=\"#9a8a6a\" stroke-width=\"2\"/><path d=\"M0 74 Q50 62 80 80 T150 70\" stroke=\"#5aa9e0\" stroke-width=\"8\" fill=\"none\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M30 0 V110 M0 36 H150\" stroke=\"#d8cbab\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/><rect x=\"44\" y=\"8\" width=\"18\" height=\"18\" fill=\"#d6453b\"/><rect x=\"70\" y=\"10\" width=\"14\" height=\"14\" fill=\"#d6453b\"/><rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" fill=\"#d6453b\"/><circle cx=\"118\" cy=\"20\" r=\"9\" fill=\"#5aa04a\"/><circle cx=\"132\" cy=\"28\" r=\"8\" fill=\"#5aa04a\"/><circle cx=\"112\" cy=\"98\" r=\"8\" fill=\"#5aa04a\"/><path d=\"M98 44 h10 v-8 h6 v8 h10 v6 h-10 v12 h-6 v-12 h-10z\" fill=\"#7b52c7\"/></g></g><g class=\"ctzoom\"><circle cx=\"150\" cy=\"90\" r=\"40\" fill=\"#ffffff55\" stroke=\"#1d2b48\" stroke-width=\"6\"/><path d=\"M178 120 L214 156\" stroke=\"#1d2b48\" stroke-width=\"12\" stroke-linecap=\"round\"/></g><text x=\"330\" y=\"100\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"20\" fill=\"#2c78c9\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">100 volte</text><text x=\"330\" y=\"124\" font-family=\"Baloo 2\" font-weight=\"700\" font-size=\"20\" fill=\"#2c78c9\" text-anchor=\"middle\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\" stroke-linejoin=\"round\">più piccola</text></svg>",
+   "t": "completa",
+   "q": "Se la casa è disegnata 100 volte più piccola, anche le vie devono essere rimpicciolite ___.",
+   "o": [
+    "nello stesso modo",
+    "di meno",
+    "per niente"
+   ],
+   "ok": 0,
+   "s": "Esatto! Tutto si rimpicciolisce nello stesso modo, così le proporzioni restano giuste.",
+   "hint": "Ricordi il disegno con la casa troppo piccola? Era sbagliato."
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Chi disegna le carte?",
+   "o": [
+    "I cartografi e le cartografe",
+    "Gli architetti",
+    "I pittori"
+   ],
+   "ok": 0,
+   "s": "Le carte sono disegnate dai cartografi e dalle cartografe.",
+   "img": 0
+  },
+  {
+   "q": "Che cosa usano i cartografi per disegnare le carte?",
+   "o": [
+    "Fotografie scattate dagli aerei o dai satelliti",
+    "Cartoline delle città",
+    "Solo disegni fatti dalla strada"
+   ],
+   "ok": 0,
+   "s": "Usano fotografie dall'alto, scattate dagli aerei o dai satelliti.",
+   "img": 0
+  },
+  {
+   "t": "abbina",
+   "q": "Abbina ogni regola a come si fa.",
+   "coppie": [
+    [
+     "Il territorio",
+     "si disegna visto dall'alto"
+    ],
+    [
+     "Il Nord",
+     "va in alto sul foglio"
+    ],
+    [
+     "Gli elementi",
+     "si rimpiccioliscono nello stesso modo"
+    ],
+    [
+     "Per indicare le cose",
+     "si usano i simboli"
+    ]
+   ],
+   "s": "Bravo! Sono le quattro regole dei cartografi.",
+   "img": 3
+  },
+  {
+   "q": "Su una carta una casa è 100 volte più piccola. E la piazza vicina?",
+   "o": [
+    "Anche lei 100 volte più piccola",
+    "Grande come nella realtà",
+    "Solo 10 volte più piccola"
+   ],
+   "ok": 0,
+   "s": "Tutto va ridotto nello stesso modo: anche la piazza è 100 volte più piccola.",
+   "img": 6
+  },
+  {
+   "t": "vf",
+   "q": "Rappresentazione vuol dire riprodurre qualcosa attraverso un'immagine.",
+   "v": true,
+   "s": "Vero! Una carta è una rappresentazione del territorio.",
+   "img": 0
+  }
+ ]
+}
