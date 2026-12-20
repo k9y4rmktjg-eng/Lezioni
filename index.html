@@ -239,6 +239,21 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 </style>
 </head>
 <body>
+<div id="lucchetto" style="position:fixed;inset:0;z-index:999;background:#dbe5f1;display:flex;align-items:center;justify-content:center;padding:20px">
+<form id="lkForm" style="background:#fff;border-radius:16px;padding:26px 24px;max-width:360px;width:100%;box-shadow:0 8px 30px #1d2b4822;text-align:center">
+<h2 style="font:800 28px 'Baloo 2',system-ui,sans-serif;margin:0 0 6px;color:#1d2b48">Le mie lezioni</h2>
+<p style="margin:0 0 16px;color:#5d6b85">Scrivi la password per entrare</p>
+<input id="lkPw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;font-size:20px;padding:12px;border:2px solid #c3d0e2;border-radius:10px;box-sizing:border-box">
+<p id="lkErr" style="color:#c8372f;min-height:22px;margin:8px 0"></p>
+<button style="width:100%;background:#2353c9;color:#fff;border-color:#2353c9;font-weight:800">Entra</button></form></div>
+<script>(function(){const H='7e785df84df0a5447b1d910d8888d52b93a719458ddfbb991c519318859fd007',el=document.getElementById('lucchetto');
+try{if(localStorage.getItem('chiave')===H){el.remove();return}}catch(e){}
+document.getElementById('lkPw').focus();
+document.getElementById('lkForm').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkPw').value;
+const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(h===H){try{localStorage.setItem('chiave',H)}catch(e){}el.remove()}else{document.getElementById('lkErr').textContent='Password sbagliata. Attento a maiuscole e minuscole.'}}})();</script>
+
 
 <section id="chi" class="wrap">
   <h1>Chi sei?</h1>
