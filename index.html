@@ -247,12 +247,12 @@ button:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 <p id="lkErr" style="color:#c8372f;min-height:22px;margin:8px 0"></p>
 <button style="width:100%;background:#2353c9;color:#fff;border-color:#2353c9;font-weight:800">Entra</button></form></div>
 <script>(function(){const H='7e785df84df0a5447b1d910d8888d52b93a719458ddfbb991c519318859fd007',el=document.getElementById('lucchetto');
-try{if(localStorage.getItem('chiave')===H){el.remove();return}}catch(e){}
+const H2='adbd795302f3c3ed20a19b2117dfd6943514045f4835ed5980edb18db9b0a5d3';try{const c=localStorage.getItem('chiave');if(c===H||c===H2){el.remove();return}}catch(e){}
 document.getElementById('lkPw').focus();
 document.getElementById('lkForm').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkPw').value;
 const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
 const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(h===H){try{localStorage.setItem('chiave',H)}catch(e){}el.remove()}else{document.getElementById('lkErr').textContent='Password sbagliata. Attento a maiuscole e minuscole.'}}})();</script>
+if(h===H||h===H2){try{localStorage.setItem('chiave',h);if(h===H2)localStorage.setItem('solo','el');else localStorage.removeItem('solo')}catch(e){}if(h===H2)location.reload();else el.remove()}else{document.getElementById('lkErr').textContent='Password sbagliata. Attento a maiuscole e minuscole.'}}})();</script>
 
 
 <section id="chi" class="wrap">
@@ -408,7 +408,7 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{u
 
 /* ---------- HOME ---------- */
 async function caricaElenco(){const box=$('#profList');
- try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;const E=await r.json();ELENCO=E.lezioni||[];COMUNI=E.comuni==null?null:E.comuni;migra();home();offlineSync()}
+ try{const r=await fetch('elenco.json',{cache:'no-store'});if(!r.ok)throw 0;const E=await r.json();ELENCO=E.lezioni||[];if(SOLO)ELENCO=ELENCO.filter(l=>l.liv===SOLO);COMUNI=E.comuni==null?null:E.comuni;migra();home();offlineSync()}
  catch(e){box.innerHTML='<p class="note">Non riesco a caricare le lezioni. Controlla la connessione.</p><button id="retry">↻ Riprova</button>';$('#retry').onclick=()=>{box.innerHTML='<p class="note">Caricamento lezioni…</p>';caricaElenco()}}}
 const MAT={scienze:'#2f9a62',storia:'#c8592e',geografia:'#2c78c9',italiano:'#7b52c7',matematica:'#d39416',inglese:'#c73b6c',grammatica:'#7b52c7',arte:'#d0457a',musica:'#3a8f8f',tecnologia:'#50709a'};
 const colore=m=>MAT[String(m).toLowerCase().split(/\s/)[0]]||'#5b6b88';
@@ -421,7 +421,7 @@ function rec(best,l){const v=best[l.id];if(v==null)return null;if(typeof v==='nu
 const meglio=(nuovo,vecchio)=>!vecchio||nuovo.ok/nuovo.n>vecchio.ok/vecchio.n||(nuovo.ok/nuovo.n===vecchio.ok/vecchio.n&&nuovo.n!==vecchio.n);
 /* ---------- PROFILI: uno per ragazzo, con stelle separate ---------- */
 const PROF={el:{av:'E',cl:'3ª elementare',nm:'Elementari',c:'#2f9a62'},me:{av:'M',cl:'3ª media',nm:'Medie',c:'#2353c9'}};
-let IO=null,ALTRI=false;
+let IO=null,ALTRI=false;let SOLO=null;try{SOLO=localStorage.getItem('solo')}catch(e){}
 try{IO=sessionStorage.getItem('io')}catch(e){}
 const nome=k=>(store.get('nomi')||{})[k]||PROF[k].nm;
 /* record vecchi (prima dei profili): ognuno va al profilo del livello della lezione */
@@ -462,7 +462,7 @@ async function genitori(){stopVoice();['chi','home','player','pin'].forEach(x=>$
    <button class="azzera" data-z="${k}">Azzera i dati di ${esc(nome(k))}</button></div>`}
  box.innerHTML=out;
  box.querySelectorAll('.azzera').forEach(b=>b.onclick=()=>{const k=b.dataset.z;if(!confirm('Cancellare stelle e risultati di '+nome(k)+' su questo iPad?'))return;['best_','quando_','storia_','err_','mat_'].forEach(x=>{try{localStorage.removeItem(x+k)}catch(e){}});genitori()})}
-function chiSei(){stopVoice();pinOk=false;$('#gen').style.display='none';$('#pin').style.display='none';$('#home').style.display='none';$('#player').style.display='none';$('#chi').style.display='block';
+function chiSei(){if(SOLO){IO=SOLO;$('#cambia').style.display='none';return home()}stopVoice();pinOk=false;$('#gen').style.display='none';$('#pin').style.display='none';$('#home').style.display='none';$('#player').style.display='none';$('#chi').style.display='block';
  $('#profili').innerHTML=Object.keys(PROF).map(k=>{const P=PROF[k],n=ELENCO.filter(l=>l.liv===k).length;
   return `<div class="profilo" style="--pc:${P.c}"><button class="scegli" data-p="${k}"><span class="av" aria-hidden="true">${esc(nome(k).slice(0,1).toUpperCase())}</span><span class="lab"><span class="nm">${esc(nome(k))}</span><span class="cl">${P.cl} · ${n} ${n===1?'lezione':'lezioni'}</span></span></button><button class="rin" data-r="${k}" aria-label="Cambia nome">Rinomina</button></div>`}).join('');
  $('#profili').querySelectorAll('.scegli').forEach(b=>b.onclick=()=>{IO=b.dataset.p;ALTRI=false;try{sessionStorage.setItem('io',IO)}catch(e){}home()});
