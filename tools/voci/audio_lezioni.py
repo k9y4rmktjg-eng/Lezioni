@@ -107,7 +107,7 @@ def parole(t):
 
 
 def genera(n):
-    """Per ogni pezzo: genera, fa riascoltare a Whisper e confronta col testo; fino a 3 tentativi, tiene il migliore."""
+    """Per ogni pezzo: genera, fa riascoltare a Whisper e confronta col testo; fino a 4 tentativi, tiene il migliore."""
     import torch, torchaudio as ta
     from testo import normalizza, accenti
     from faster_whisper import WhisperModel
@@ -135,13 +135,14 @@ def genera(n):
         t0 = time.time(); pezzi, voti = [], []
         for p in spezza(accenti(normalizza(l['testo']))):
             migliore = None
-            for temp in (0.8, 0.65, 0.5):
+            for temp in (0.8, 0.65, 0.5, 0.7):
                 try: wav = m.generate(p, language_id='it', temperature=temp, audio_prompt_path=RIF, cfg_weight=0.3)
                 except TypeError: wav = m.generate(p, language_id='it', audio_prompt_path=RIF)
                 sim, sentito = voto(wav, p)
                 if migliore is None or sim > migliore[0]: migliore = (sim, wav, sentito)
-                if sim >= 0.85: break
+                if sim >= 0.96: break
                 print(f'   riprovo (somiglianza {sim:.2f}): sentito "{sentito[:80]}"', flush=True)
+            print(f'   scelto {migliore[0]:.2f} {l["chiave"]}: "{migliore[2]}"', flush=True)
             pezzi.append(migliore[1]); voti.append(migliore[0])
         wav = torch.cat([x for p in pezzi for x in (p, pausa)][:-1], dim=1)
         tmp = f'/tmp/a{n}.wav'; ta.save(tmp, wav, m.sr)
