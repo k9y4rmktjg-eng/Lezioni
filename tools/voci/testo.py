@@ -58,6 +58,7 @@ ACCENTI = {w.replace('à','a').replace('è','e').replace('ì','i').replace('ò',
 càdono càddero divèntano èntrano esìstono fòndono fòrmano gèlano nàscono pèsano pòrtano sciòlgono sèparano
 tòrnano tròvano vìvono arrìvano unìscono sparìscono dòmino scèndono prèndono vèngono rimàngono mèttono
 pèrdono vìncono chiùdono rispòndono crèdono lèggono scrìvono vèdono ricèvono muòiono nàscono crèscono
+omìnidi omìnide omìnini bìpede bìpedi onnìvori onnìvoro onnìvora australopitèchi australopitèco laètoli
 lìberano sèminano ràccolgono òccupano dìvidono decìdono sòffiano àbitano lòttano còrrono muòvono
 """.split()}
 
