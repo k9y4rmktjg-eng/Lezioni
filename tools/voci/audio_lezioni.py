@@ -86,7 +86,10 @@ def spezza(t, maxc=260):
     for fr in frasi:
         if cur and len(cur) + len(fr) + 1 > maxc: pezzi.append(cur); cur = fr
         else: cur = (cur + ' ' + fr).strip()
-    if cur: pezzi.append(cur)
+    if cur:
+        # una coda di poche parole letta da sola viene storpiata: resta unita alla frase prima
+        if pezzi and len(cur) < 40: pezzi[-1] += ' ' + cur
+        else: pezzi.append(cur)
     return pezzi
 
 
